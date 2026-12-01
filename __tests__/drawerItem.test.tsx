@@ -16,8 +16,8 @@ jest.mock("expo-router", () => ({
 }));
 
 describe("DrawerItem", () => {
-  it("renders title and icon", () => {
-    const { getByText, getByTestId } = render(
+  it("renders title and icon", async () => {
+    const { getByText, getByTestId } = await render(
       <ThemeProvider theme={darkTheme}>
         <DrawerItem route="/test" title="My Item" iconName="home" />
       </ThemeProvider>,
@@ -27,10 +27,10 @@ describe("DrawerItem", () => {
     expect(getByTestId("home")).toBeTruthy();
   });
 
-  it("calls onPress when provided", () => {
+  it("calls onPress when provided", async () => {
     const onPress = jest.fn();
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <DrawerItem
           route="/test"
@@ -41,7 +41,7 @@ describe("DrawerItem", () => {
       </ThemeProvider>,
     );
 
-    fireEvent.press(getByText("My Item"));
+    await fireEvent.press(getByText("My Item"));
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });

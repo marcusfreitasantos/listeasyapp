@@ -14,21 +14,15 @@ jest.mock("react-i18next", () => ({
 }));
 
 jest.mock("expo-router", () => {
-  const dispatchMock = jest.fn();
+  const openDrawerMock = jest.fn();
   return {
     __esModule: true,
     useNavigation: () => ({
-      dispatch: dispatchMock,
+      openDrawer: openDrawerMock,
     }),
-    __dispatchMock: dispatchMock,
+    __openDrawerMock: openDrawerMock,
   };
 });
-
-jest.mock("@react-navigation/native", () => ({
-  DrawerActions: {
-    openDrawer: () => ({ type: "OPEN_DRAWER" }),
-  },
-}));
 
 jest.mock("react-native-google-mobile-ads", () => ({
   BannerAd: ({ testID }: any) => <>{testID ? <>{testID}</> : null}</>,
@@ -61,8 +55,8 @@ describe("Header", () => {
     setCurrentSubscription: jest.fn(),
   } as any;
 
-  it("renders user info and list counter", () => {
-    const { getByText } = render(
+  it("renders user info and list counter", async () => {
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser: defaultUser, setCurrentUser: jest.fn() }}
@@ -82,8 +76,8 @@ describe("Header", () => {
     expect(getByText("3")).toBeTruthy();
   });
 
-  it("opens the drawer when the user avatar is pressed", () => {
-    const { getByText } = render(
+  it("opens the drawer when the user avatar is pressed", async () => {
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser: defaultUser, setCurrentUser: jest.fn() }}
@@ -99,15 +93,15 @@ describe("Header", () => {
       </ThemeProvider>,
     );
 
-    const { __dispatchMock } = require("expo-router");
-    fireEvent.press(getByText("T"));
-    expect(__dispatchMock).toHaveBeenCalledWith({ type: "OPEN_DRAWER" });
+    const { __openDrawerMock } = require("expo-router");
+    await fireEvent.press(getByText("T"));
+    expect(__openDrawerMock).toHaveBeenCalled();
   });
 
-  it("does not render the banner ad when subscription is active", () => {
+  it("does not render the banner ad when subscription is active", async () => {
     const activeSubscription = { status: "active" } as any;
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser: defaultUser, setCurrentUser: jest.fn() }}

@@ -76,7 +76,7 @@ describe("DrawerCustomContent", () => {
     });
   });
 
-  it("renders loading spinner when loading", () => {
+  it("renders loading spinner when loading", async () => {
     useLogoutCurrentUserMock.mockReturnValue({
       loading: true,
       handleLogoutUser: jest.fn(),
@@ -91,7 +91,7 @@ describe("DrawerCustomContent", () => {
       },
     } as any;
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser, setCurrentUser: jest.fn() }}
@@ -104,7 +104,7 @@ describe("DrawerCustomContent", () => {
     expect(getByText("loading-spinner")).toBeTruthy();
   });
 
-  it("renders user info and items, and sends support email when help item pressed", () => {
+  it("renders user info and items, and sends support email when help item pressed", async () => {
     const currentUser = {
       user: {
         isAnonymous: false,
@@ -114,7 +114,7 @@ describe("DrawerCustomContent", () => {
       },
     } as any;
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser, setCurrentUser: jest.fn() }}
@@ -127,7 +127,7 @@ describe("DrawerCustomContent", () => {
     // The mocked DrawerItem renders the title directly.
     expect(getByText("Item 1")).toBeTruthy();
 
-    fireEvent.press(getByText("help"));
+    await fireEvent.press(getByText("help"));
 
     const {
       __sendSupportEmailMock: sendSupportEmailMock,
@@ -135,7 +135,7 @@ describe("DrawerCustomContent", () => {
     expect(sendSupportEmailMock).toHaveBeenCalled();
   });
 
-  it("renders register button for anonymous users", () => {
+  it("renders register button for anonymous users", async () => {
     const replaceMock = require("expo-router").router.replace;
 
     const currentUser = {
@@ -147,7 +147,7 @@ describe("DrawerCustomContent", () => {
       },
     } as any;
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser, setCurrentUser: jest.fn() }}
@@ -158,7 +158,7 @@ describe("DrawerCustomContent", () => {
     );
 
     const registerButton = getByText("register_for_free");
-    fireEvent.press(registerButton);
+    await fireEvent.press(registerButton);
 
     expect(replaceMock).toHaveBeenCalled();
   });

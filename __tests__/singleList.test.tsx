@@ -13,8 +13,8 @@ jest.mock("@/src/features/listContent/view/SingleListView", () => {
 });
 
 describe("Lists screen", () => {
-  it("renders SingleListView correctly", () => {
-    const { getByText } = render(<SingleList />);
+  it("renders SingleListView correctly", async () => {
+    const { getByText } = await render(<SingleList />);
 
     expect(getByText("MockSingleListView")).toBeTruthy();
   });

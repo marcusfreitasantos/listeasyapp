@@ -131,7 +131,12 @@ export const DynamicForm = ({
         })}
 
       <S.MainContentRow>
-        <Button onPress={handleSubmit(onSubmit)} btnText={submitBtnText} />
+        <Button
+          onPress={() => {
+            void handleSubmit(onSubmit)();
+          }}
+          btnText={submitBtnText}
+        />
       </S.MainContentRow>
     </S.FormWrapper>
   );

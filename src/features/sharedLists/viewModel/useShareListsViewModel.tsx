@@ -2,7 +2,7 @@ import { useContext, useState, useEffect } from "react";
 import { Alert } from "react-native";
 import { GlobalListContext } from "@/src/context/listContext";
 import { updateListContent, getListById } from "@/src/services/firebase/lists";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "expo-router";
 import { InvitedUserEntity } from "../model/invitedUser";
 import { InviteEntity } from "../../invitation/model/invite";
 import { GlobalUserContext } from "@/src/context/userContext";

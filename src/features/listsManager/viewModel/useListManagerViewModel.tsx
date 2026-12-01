@@ -8,14 +8,13 @@ import {
   removeListById,
 } from "@/src/services/firebase/lists";
 import { Alert } from "react-native";
-import { useIsFocused } from "@react-navigation/native";
 import { printToFileAsync } from "expo-print";
 import { shareAsync } from "expo-sharing";
 import { GlobalProductsContext } from "@/src/context/productsContext";
 import { useTranslation } from "react-i18next";
 import { ListEntityType } from "../model/list";
 import { useBuildPDFTemplate } from "./useBuildPDFTemplate";
-import { router } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { useObservabilityViewModel } from "@/src/features/observability/viewModel/useObservabilityViewModel";
 import { useReviewAppViewModel } from "@/src/features/review/viewModel/useReviewAppViewModel";
 

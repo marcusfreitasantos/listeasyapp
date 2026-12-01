@@ -5,7 +5,7 @@ import * as S from "./styles";
 import { LoadingSpinner } from "@/src/components/loadingSpinner";
 import { GlobalInvitationsContext } from "@/src/context/invitationsContext";
 import { useInvitationsViewModel } from "../viewModel/useInvitationsViewModel";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "expo-router";
 import { GlobalUserContext } from "@/src/context/userContext";
 
 export const InvitationsView = () => {

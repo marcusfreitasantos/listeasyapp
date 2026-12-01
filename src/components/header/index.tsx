@@ -2,7 +2,6 @@ import { useContext, useRef, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import * as S from "./styles";
 import { useNavigation } from "expo-router";
-import { DrawerActions } from "@react-navigation/native";
 import { GlobalListContext } from "@/src/context/listContext";
 import { GlobalUserContext } from "@/src/context/userContext";
 import { GlobalSubscriptionContext } from "@/src/context/subscriptionContext";
@@ -16,7 +15,7 @@ import { useTranslation } from "react-i18next";
 
 export const Header = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation();
+  const navigation = useNavigation<{ openDrawer: () => void }>();
   const { currentUser } = useContext(GlobalUserContext);
   const { listsLength } = useContext(GlobalListContext);
   const { currentSubscription } = useContext(GlobalSubscriptionContext);
@@ -33,7 +32,7 @@ export const Header = () => {
   });
 
   const openDrawerMenu = () => {
-    navigation.dispatch(DrawerActions.openDrawer());
+    navigation.openDrawer();
   };
 
   useEffect(() => {

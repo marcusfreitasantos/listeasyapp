@@ -13,8 +13,8 @@ jest.mock("@/src/features/sharedLists/view/SharedListsView", () => {
 });
 
 describe("Shared Lists screen", () => {
-  it("renders SharedListsView correctly", () => {
-    const { getByText } = render(<SharedLists />);
+  it("renders SharedListsView correctly", async () => {
+    const { getByText } = await render(<SharedLists />);
 
     expect(getByText("MockSharedListsView")).toBeTruthy();
   });

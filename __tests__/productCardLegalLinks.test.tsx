@@ -57,17 +57,17 @@ describe("ProductCard legal links", () => {
     openURL.mockClear();
   });
 
-  it("opens the Apple EULA and the privacy policy from the subscription offer", () => {
+  it("opens the Apple EULA and the privacy policy from the subscription offer", async () => {
     Platform.OS = "ios";
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <ProductCard productData={product} handleSubscription={jest.fn()} />
       </ThemeProvider>,
     );
 
-    fireEvent.press(getByText("Terms of Use (EULA)"));
-    fireEvent.press(getByText("Privacy Policy"));
+    await fireEvent.press(getByText("Terms of Use (EULA)"));
+    await fireEvent.press(getByText("Privacy Policy"));
 
     expect(openURL).toHaveBeenNthCalledWith(1, APPLE_STANDARD_EULA_URL);
     expect(openURL).toHaveBeenNthCalledWith(2, PRIVACY_POLICY_URL);

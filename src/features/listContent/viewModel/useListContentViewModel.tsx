@@ -4,7 +4,7 @@ import { updateListContent } from "@/src/services/firebase/lists";
 import { ListItemType } from "../../listsManager/model/list";
 import { calculateCurrentListTotal } from "@/src/utils/calculateCurrentListTotal";
 import { useInterstitialAd, TestIds } from "react-native-google-mobile-ads";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "expo-router";
 import { Platform, Alert } from "react-native";
 import { useTranslation } from "react-i18next";
 import { GlobalSubscriptionContext } from "@/src/context/subscriptionContext";

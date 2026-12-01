@@ -13,8 +13,8 @@ jest.mock("@/src/features/subscriptions/view/SubscriptionsView", () => {
 });
 
 describe("Subscriptions screen", () => {
-  it("renders SubscriptionsView correctly", () => {
-    const { getByText } = render(<Subscriptions />);
+  it("renders SubscriptionsView correctly", async () => {
+    const { getByText } = await render(<Subscriptions />);
 
     expect(getByText("MockSubscriptionsView")).toBeTruthy();
   });

@@ -12,8 +12,8 @@ jest.mock("@expo/vector-icons/Feather", () => {
 });
 
 describe("AddItemBtn", () => {
-  it("renders the button", () => {
-    const { getByTestId } = render(
+  it("renders the button", async () => {
+    const { getByTestId } = await render(
       <ThemeProvider theme={darkTheme}>
         <AddItemBtn modalIsOpen={false} onPress={jest.fn()} />
       </ThemeProvider>
@@ -22,22 +22,22 @@ describe("AddItemBtn", () => {
     expect(getByTestId("add_item_btn")).toBeTruthy();
   });
 
-  it("calls onPress when pressed", () => {
+  it("calls onPress when pressed", async () => {
     const onPressMock = jest.fn();
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ThemeProvider theme={darkTheme}>
         <AddItemBtn modalIsOpen={false} onPress={onPressMock} />
       </ThemeProvider>
     );
 
-    fireEvent.press(getByTestId("add_item_btn"));
+    await fireEvent.press(getByTestId("add_item_btn"));
 
     expect(onPressMock).toHaveBeenCalledTimes(1);
   });
 
-  it("shows plus icon when modal is closed", () => {
-    const { getByTestId } = render(
+  it("shows plus icon when modal is closed", async () => {
+    const { getByTestId } = await render(
       <ThemeProvider theme={darkTheme}>
         <AddItemBtn modalIsOpen={false} onPress={jest.fn()} />
       </ThemeProvider>
@@ -46,8 +46,8 @@ describe("AddItemBtn", () => {
     expect(getByTestId("add_item_icon").props.name).toBe("plus-circle");
   });
 
-  it("shows x icon when modal is open", () => {
-    const { getByTestId } = render(
+  it("shows x icon when modal is open", async () => {
+    const { getByTestId } = await render(
       <ThemeProvider theme={darkTheme}>
         <AddItemBtn modalIsOpen={true} onPress={jest.fn()} />
       </ThemeProvider>

@@ -13,8 +13,8 @@ jest.mock("@/src/features/profile/view/ProfileView", () => {
 });
 
 describe("Profile screen", () => {
-  it("renders ProfileView correctly", () => {
-    const { getByText } = render(<Profile />);
+  it("renders ProfileView correctly", async () => {
+    const { getByText } = await render(<Profile />);
 
     expect(getByText("MockProfileView")).toBeTruthy();
   });
