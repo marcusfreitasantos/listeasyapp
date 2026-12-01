@@ -1,5 +1,5 @@
 import { ExpoConfig } from "@expo/config";
-const appVersion = "4.3.0";
+const appVersion = "4.3.1";
 const bgColor = "#222222";
 const isLocal = false;
 
@@ -21,9 +21,9 @@ const config: ExpoConfig = {
       : process.env.GOOGLE_SERVICES_FILE_IOS,
     infoPlist: {
       NSPhotoLibraryUsageDescription:
-        "O List Easy precisa acessar sua galeria para armazenar sua foto de perfil",
+        "List Easy needs to access your gallery to store your profile photo",
       NSCameraUsageDescription:
-        "O List Easy precisa acessar sua câmera para armazenar sua foto de perfil",
+        "List Easy needs to access your camera to store your profile photo",
       ITSAppUsesNonExemptEncryption: false,
       LSApplicationQueriesSchemes: ["mailto"],
     },
@@ -150,9 +150,9 @@ const config: ExpoConfig = {
       "expo-image-picker",
       {
         photosPermission:
-          "O List Easy precisa acessar sua galeria para armazenar sua foto de perfil",
+          "List Easy needs to access your gallery to store your profile photo",
         cameraPermission:
-          "O List Easy precisa acessar sua câmera para armazenar sua foto de perfil",
+          "List Easy needs to access your camera to store your profile photo",
       },
     ],
     [
