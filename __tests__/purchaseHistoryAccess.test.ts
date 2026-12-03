@@ -2,6 +2,7 @@ import { completionIdAfterAttempt, takeCompletionId } from "@/src/features/purch
 import {
   hasActiveSubscription,
   premiumDestination,
+  shouldShowRestorePurchases,
 } from "@/src/features/subscriptions/model/premiumAccess";
 
 describe("purchase completion attempt", () => {
@@ -28,5 +29,27 @@ describe("premium access", () => {
   it("sends anonymous users to signup and accounts to the existing plans screen", () => {
     expect(premiumDestination(true)).toBe("/signup");
     expect(premiumDestination(false)).toBe("/subscriptions");
+  });
+
+  it("hides restore purchases for an active Android subscription", () => {
+    expect(
+      shouldShowRestorePurchases("android", {
+        status: "active",
+        platform: "android",
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowRestorePurchases("ios", {
+        status: "active",
+        platform: "android",
+      }),
+    ).toBe(false);
+    expect(shouldShowRestorePurchases("ios", null)).toBe(true);
+    expect(
+      shouldShowRestorePurchases("ios", {
+        status: "active",
+        platform: "ios",
+      }),
+    ).toBe(true);
   });
 });

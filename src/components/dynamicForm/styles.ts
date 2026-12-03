@@ -12,6 +12,10 @@ export const MainContentRow = styled.View`
   gap: 12px;
 `;
 
+export const FormButtonSlot = styled.View`
+  flex: 1;
+`;
+
 export const FormTitle = styled.Text`
   color: ${({ theme }) => theme.primaryColor};
   font-family: ${({ theme }) => theme.defaultFontFamily};

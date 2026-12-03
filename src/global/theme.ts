@@ -12,6 +12,7 @@ const defaultFontFamily = "NunitoSans";
 const defaultContainerSpacing = `${RFValue(16)}px`;
 const defaultBorder = "1px solid #ddd";
 const defaultBorderRadius = `${RFValue(6)}px`;
+const overBudgetColor = "#f01c1c";
 
 const defaultTheme = {
   defaultSizes,
@@ -19,6 +20,7 @@ const defaultTheme = {
   defaultBorder,
   defaultFontFamily,
   defaultContainerSpacing,
+  overBudgetColor,
 };
 
 const darkTheme = {

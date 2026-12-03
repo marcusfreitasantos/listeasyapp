@@ -12,6 +12,7 @@ import { LoadingSpinner } from "@/src/components/loadingSpinner";
 import { getFormattedDate } from "@/src/utils/convertFirestoreTimestamp";
 import { FeatherIconName } from "@/@types/icons";
 import { ListEntityType } from "../model/list";
+import { isListCompleted } from "../model/isListCompleted";
 
 export const ListsView = () => {
   const flatListRef = useRef<FlatList>(null);
@@ -118,6 +119,7 @@ export const ListsView = () => {
                 <ListCard
                   list={item}
                   isColaborator={isColaborator}
+                  isCompleted={isListCompleted(item.items)}
                   currency={currency}
                   listCardSubtitle={t("shared")}
                   listMenuOptions={listMenuOptions}

@@ -2,6 +2,7 @@ import styled from "styled-components/native";
 
 type ListCardWrapperProps = {
   isColaborator: boolean;
+  isCompleted: boolean;
 };
 
 export const ListCardWrapper = styled.TouchableOpacity<ListCardWrapperProps>`
@@ -11,7 +12,8 @@ export const ListCardWrapper = styled.TouchableOpacity<ListCardWrapperProps>`
     ${({ theme }) => theme.defaultSizes.medium};
   border-radius: ${({ theme }) => theme.defaultBorderRadius};
   border-color: ${({ theme }) => theme.primaryColor};
-  border-width: ${(props) => (props.isColaborator ? "1px" : 0)};
+  border-width: ${(props) =>
+    props.isCompleted || props.isColaborator ? "1px" : 0};
 `;
 
 export const ListCardHeader = styled.View`

@@ -14,9 +14,10 @@ import { ListTotalPrice } from "../components/listTotalPrice";
 import { RenameListModal } from "../components/renameListModal";
 import { ItemsFilter } from "../components/itemsFilter";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
 import { Button } from "@/src/components/button";
-import { PremiumFeatureNotice } from "@/src/features/subscriptions/components/premiumFeatureNotice";
-import { ListBudget } from "../components/listBudget";
+import { calculateBudgetProgress } from "@/src/features/listsManager/model/budget";
+import { ListActionsMenu } from "../components/listSideMenu";
 
 export const SingleListView = () => {
   const { t } = useTranslation();
@@ -43,13 +44,16 @@ export const SingleListView = () => {
     currency,
     handleRemoveItemFromList,
     handleCheckItem,
-    subscriber,
-    handleCompletePurchase,
-    openPremiumPlans,
+    handleFinishList,
+    handleClearList,
     handleSaveBudget,
     handleRemoveBudget,
-    canEditCurrentBudget,
   } = useListContentViewModel();
+  const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
+  const budgetProgress = calculateBudgetProgress(
+    currentList?.totalPrice ?? 0,
+    currentList?.budget,
+  );
 
   const router = useRouter();
   const theme = useTheme();
@@ -77,16 +81,34 @@ export const SingleListView = () => {
 
             <Feather
               size={iconSize}
-              name="edit"
+              name={actionsMenuOpen ? "chevron-up" : "chevron-down"}
               color={theme.primaryColor}
-              onPress={() => setRenameModalIsOpen(!renameModalIsOpen)}
+              onPress={() => setActionsMenuOpen((open) => !open)}
             />
           </S.ListViewHeader>
+
+          {actionsMenuOpen && (
+            <ListActionsMenu
+              budget={currentList.budget}
+              currency={currency}
+              onRename={() => {
+                setActionsMenuOpen(false);
+                setRenameModalIsOpen(true);
+              }}
+              onClear={() => {
+                setActionsMenuOpen(false);
+                handleClearList();
+              }}
+              onSaveBudget={handleSaveBudget}
+              onRemoveBudget={handleRemoveBudget}
+            />
+          )}
 
           {renameModalIsOpen && (
             <RenameListModal
               listName={currentList.title}
               handleSubmit={updateListName}
+              onCancel={() => setRenameModalIsOpen(false)}
             />
           )}
 
@@ -111,6 +133,7 @@ export const SingleListView = () => {
           {showItemsFilter && <ItemsFilter filterMethod={setCurrentStatus} />}
 
           <FlatList
+            style={{ flex: 1 }}
             data={currentItems.filter((item) =>
               item.name.toLowerCase().includes(searchTerm.toLowerCase()),
             )}
@@ -134,43 +157,27 @@ export const SingleListView = () => {
             />
           )}
 
-          <ListBudget
-            subscriber={subscriber}
-            totalPrice={currentList.totalPrice}
-            budget={currentList.budget}
-            currency={currency}
-            canEdit={canEditCurrentBudget}
-            hasItemsWithoutPrice={currentList.items.some(
-              (item) => item.price <= 0,
-            )}
-            onSave={handleSaveBudget}
-            onRemove={handleRemoveBudget}
-            onOpenPlans={openPremiumPlans}
-          />
-
-          <S.PurchaseActions>
-            {subscriber ? (
+          {currentList.items.length > 0 && (
+            <S.PurchaseActions>
               <Button
-                btnText={t("complete_purchase")}
+                btnText={t("finish_list")}
                 onPress={() => {
-                  void handleCompletePurchase();
+                  void handleFinishList();
                 }}
               />
-            ) : (
-              <PremiumFeatureNotice
-                title={t("purchase_history_locked_title")}
-                message={t("purchase_history_locked_message")}
-                actionLabel={t("see_essencial_plan")}
-                onPress={openPremiumPlans}
-              />
-            )}
-          </S.PurchaseActions>
+            </S.PurchaseActions>
+          )}
 
           <S.ListViewFooter>
             <ListTotalPrice
               totalPrice={currentList.totalPrice}
               totalItems={currentList.items.length}
               currency={currency}
+              remaining={
+                budgetProgress.status === "unset"
+                  ? null
+                  : budgetProgress.remaining
+              }
             />
 
             <AddItemBtn
@@ -178,6 +185,7 @@ export const SingleListView = () => {
               onPress={() => handleAddNewItem()}
             />
           </S.ListViewFooter>
+
         </>
       )}
     </S.ListView>

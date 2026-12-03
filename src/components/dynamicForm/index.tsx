@@ -23,6 +23,8 @@ export type DynamicFormFiedls = {
 type DynamicFormProps = {
   formTitle?: string;
   submitBtnText: string;
+  cancelBtnText?: string;
+  onCancel?: () => void;
   formFields: DynamicFormFiedls[];
   handleFormData: (data: Record<string, string>) => void;
 };
@@ -30,6 +32,8 @@ type DynamicFormProps = {
 export const DynamicForm = ({
   formTitle,
   submitBtnText,
+  cancelBtnText,
+  onCancel,
   formFields,
   handleFormData,
 }: DynamicFormProps) => {
@@ -131,7 +135,23 @@ export const DynamicForm = ({
         })}
 
       <S.MainContentRow>
-        <Button onPress={handleSubmit(onSubmit)} btnText={submitBtnText} />
+        <S.FormButtonSlot>
+          <Button
+            onPress={handleSubmit(onSubmit)}
+            btnText={submitBtnText}
+            style={{ width: "100%" }}
+          />
+        </S.FormButtonSlot>
+        {onCancel && cancelBtnText ? (
+          <S.FormButtonSlot>
+            <Button
+              btnStyle="outline"
+              btnText={cancelBtnText}
+              onPress={onCancel}
+              style={{ width: "100%" }}
+            />
+          </S.FormButtonSlot>
+        ) : null}
       </S.MainContentRow>
     </S.FormWrapper>
   );

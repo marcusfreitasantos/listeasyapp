@@ -7,6 +7,7 @@ import { ProductCard } from "../components/productCard";
 import { FlatList } from "react-native-gesture-handler";
 import { ListEmpty } from "@/src/components/listEmpty";
 import { Button } from "@/src/components/button";
+import { shouldShowRestorePurchases } from "../model/premiumAccess";
 
 export const SubscriptionsView = () => {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export const SubscriptionsView = () => {
               )}
             />
           )}
-          {Platform.OS === "ios" ? (
+          {shouldShowRestorePurchases(Platform.OS, currentSubscription) ? (
             <S.RestorePurchasesContainer>
               <Button
                 btnText={t("restore_purchases")}

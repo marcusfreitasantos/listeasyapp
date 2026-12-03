@@ -1,5 +1,4 @@
 import { useState, useContext, useEffect, useRef } from "react";
-import { useRouter } from "expo-router";
 import { GlobalListContext } from "@/src/context/listContext";
 import { GlobalUserContext } from "@/src/context/userContext";
 import { updateListContent } from "@/src/services/firebase/lists";
@@ -21,10 +20,7 @@ import {
 } from "@/src/features/purchases/model/completionAttempt";
 import { canMutateList } from "@/src/features/purchases/model/purchase";
 import { savePurchaseSnapshot } from "@/src/services/firebase/purchases";
-import {
-  hasActiveSubscription,
-  premiumDestination,
-} from "@/src/features/subscriptions/model/premiumAccess";
+import { hasActiveSubscription } from "@/src/features/subscriptions/model/premiumAccess";
 import {
   canEditBudget,
   parseBudgetInput,
@@ -33,7 +29,6 @@ import {
 export const useListContentViewModel = () => {
   const { logAnalyticsEvent, logHandledError } = useObservabilityViewModel();
   const { t } = useTranslation();
-  const router = useRouter();
   const { currentList, setCurrentList } = useContext(GlobalListContext);
   const { currentUser } = useContext(GlobalUserContext);
   const { currentSubscription } = useContext(GlobalSubscriptionContext);
@@ -234,16 +229,7 @@ export const useListContentViewModel = () => {
 
   const subscriber = hasActiveSubscription(currentSubscription);
 
-  const openPremiumPlans = () => {
-    router.push(premiumDestination(Boolean(currentUser?.user.isAnonymous)));
-  };
-
-  const handleCompletePurchase = async () => {
-    if (!subscriber) {
-      openPremiumPlans();
-      return;
-    }
-
+  const handleFinishList = async () => {
     if (!currentList?.id || !currentUser?.user.uid) {
       Alert.alert(t("something_wrong"), t("invalid_list"));
       return;
@@ -254,40 +240,89 @@ export const useListContentViewModel = () => {
       return;
     }
 
-    const purchaseId = takeCompletionId(pendingPurchaseId.current, () =>
-      Crypto.randomUUID(),
-    );
-    pendingPurchaseId.current = purchaseId;
+    const checkedItems = currentList.items.map((item) => ({
+      ...item,
+      checked: true,
+    }));
+    const updatedList = {
+      ...currentList,
+      items: checkedItems,
+      totalPrice: calculateCurrentListTotal(checkedItems),
+    };
 
     try {
       setLoading(true);
-      const snapshot = buildPurchaseSnapshot({
-        id: purchaseId,
-        list: currentList,
-        completedByUserId: currentUser.user.uid,
-        completedOn: new Date(),
+      await updateListContent(updatedList);
+      setCurrentList(updatedList);
+      await logAnalyticsEvent("list_finished", {
+        item_count: checkedItems.length,
       });
-      await savePurchaseSnapshot(snapshot);
-      pendingPurchaseId.current = completionIdAfterAttempt(true, purchaseId);
-      await logAnalyticsEvent("purchase_completed", {
-        item_count: snapshot.items?.length ?? 0,
-      });
-      Alert.alert(t("great"), t("purchase_completed"));
+
+      if (subscriber) {
+        const purchaseId = takeCompletionId(pendingPurchaseId.current, () =>
+          Crypto.randomUUID(),
+        );
+        pendingPurchaseId.current = purchaseId;
+
+        try {
+          await savePurchaseSnapshot(
+            buildPurchaseSnapshot({
+              id: purchaseId,
+              list: updatedList,
+              completedByUserId: currentUser.user.uid,
+              completedOn: new Date(),
+            }),
+          );
+          pendingPurchaseId.current = completionIdAfterAttempt(true, purchaseId);
+        } catch (error) {
+          pendingPurchaseId.current = completionIdAfterAttempt(
+            false,
+            purchaseId,
+          );
+          await logHandledError("complete_purchase", error);
+        }
+      }
     } catch (error) {
-      pendingPurchaseId.current = completionIdAfterAttempt(false, purchaseId);
-      await logHandledError("complete_purchase", error);
+      await logHandledError("finish_list", error);
       Alert.alert(t("something_wrong"), t("purchase_completion_failed"));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSaveBudget = async (raw: string) => {
-    if (!subscriber) {
-      openPremiumPlans();
-      return false;
+  const clearListItems = async () => {
+    if (!currentList?.id || !currentUser?.user.uid) return;
+    if (!canMutateList(currentList, currentUser.user.uid)) {
+      Alert.alert(t("something_wrong"), t("purchase_completion_forbidden"));
+      return;
     }
 
+    try {
+      setLoading(true);
+      const updatedList = {
+        ...currentList,
+        items: [],
+        totalPrice: 0,
+      };
+      await updateListContent(updatedList);
+      setCurrentList(updatedList);
+      await logAnalyticsEvent("list_cleared");
+    } catch (error) {
+      await logHandledError("clear_list", error);
+      Alert.alert(t("something_wrong"), t("invalid_list"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClearList = () => {
+    Alert.alert(t("warning"), t("clear_list_warning"), [
+      { text: t("cancel") },
+      { text: t("confirm"), onPress: () => void clearListItems() },
+    ]);
+  };
+
+  const handleSaveBudget = async (raw: string) => {
     if (!currentList?.id || !currentUser?.user.uid) {
       Alert.alert(t("something_wrong"), t("invalid_list"));
       return false;
@@ -350,11 +385,6 @@ export const useListContentViewModel = () => {
   };
 
   const handleRemoveBudget = () => {
-    if (!subscriber) {
-      openPremiumPlans();
-      return;
-    }
-
     Alert.alert(t("warning"), t("budget_will_be_removed"), [
       { text: t("cancel") },
       { text: t("confirm"), onPress: () => void removeBudget() },
@@ -417,9 +447,8 @@ export const useListContentViewModel = () => {
     handleRemoveItemFromList,
     handleEditItem,
     handleCheckItem,
-    subscriber,
-    handleCompletePurchase,
-    openPremiumPlans,
+    handleFinishList,
+    handleClearList,
     handleSaveBudget,
     handleRemoveBudget,
     canEditCurrentBudget: currentList
