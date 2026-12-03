@@ -23,6 +23,12 @@ export default function Layout() {
       showItem: true,
     },
     {
+      route: "purchaseHistory",
+      title: t("purchase_history"),
+      iconName: "clock" as FeatherIconName,
+      showItem: true,
+    },
+    {
       route: "profile",
       title: t("profile"),
       iconName: "user" as FeatherIconName,

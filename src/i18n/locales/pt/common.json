@@ -153,5 +153,22 @@
   "account_deleted": "Sua conta foi excluída com sucesso.",
   "account_deletion_error": "Não foi possível excluir sua conta. Tente novamente mais tarde.",
   "subscription_not_found": "Assinatura não encontrada.",
-  "unsupported_platform": "Plataforma não suportada."
+  "unsupported_platform": "Plataforma não suportada.",
+  "purchase_history": "Histórico",
+  "purchase_history_locked_title": "Acompanhe suas compras",
+  "purchase_history_locked_message": "O histórico de compras faz parte do plano Essencial. Conclua uma compra para guardar o total e os itens daquele momento.",
+  "see_essencial_plan": "Conhecer o Essencial",
+  "complete_purchase": "Concluir compra",
+  "purchase_completed": "A compra foi registrada no histórico.",
+  "purchase_completion_failed": "Não foi possível registrar a compra. Tente novamente.",
+  "purchase_completion_forbidden": "Você não pode concluir esta lista.",
+  "no_purchases_found": "Nenhuma compra concluída.",
+  "purchase_history_empty_hint": "O histórico começa quando você conclui uma compra. Listas antigas não são reconstruídas.",
+  "purchase_history_error": "Não foi possível carregar o histórico.",
+  "purchase_history_error_hint": "Verifique a conexão e tente novamente.",
+  "try_again": "Tentar novamente",
+  "purchase_total_unavailable": "Total não disponível neste registro",
+  "purchase_items_unavailable": "Os itens desta compra não foram registrados.",
+  "price_not_informed": "preço não informado",
+  "untitled_list": "Lista sem nome"
 }

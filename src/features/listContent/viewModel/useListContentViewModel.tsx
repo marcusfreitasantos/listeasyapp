@@ -1,5 +1,7 @@
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext, useEffect, useRef } from "react";
+import { useRouter } from "expo-router";
 import { GlobalListContext } from "@/src/context/listContext";
+import { GlobalUserContext } from "@/src/context/userContext";
 import { updateListContent } from "@/src/services/firebase/lists";
 import { ListItemType } from "../../listsManager/model/list";
 import { calculateCurrentListTotal } from "@/src/utils/calculateCurrentListTotal";
@@ -12,12 +14,26 @@ import * as Crypto from "expo-crypto";
 import { reaisToCents, centsToReais } from "@/src/utils/convertCurrency";
 import { GlobalProductsContext } from "@/src/context/productsContext";
 import { useObservabilityViewModel } from "@/src/features/observability/viewModel/useObservabilityViewModel";
+import { buildPurchaseSnapshot } from "@/src/features/purchases/model/buildPurchaseSnapshot";
+import {
+  completionIdAfterAttempt,
+  takeCompletionId,
+} from "@/src/features/purchases/model/completionAttempt";
+import { canMutateList } from "@/src/features/purchases/model/purchase";
+import { savePurchaseSnapshot } from "@/src/services/firebase/purchases";
+import {
+  hasActiveSubscription,
+  premiumDestination,
+} from "@/src/features/subscriptions/model/premiumAccess";
 
 export const useListContentViewModel = () => {
   const { logAnalyticsEvent, logHandledError } = useObservabilityViewModel();
   const { t } = useTranslation();
+  const router = useRouter();
   const { currentList, setCurrentList } = useContext(GlobalListContext);
+  const { currentUser } = useContext(GlobalUserContext);
   const { currentSubscription } = useContext(GlobalSubscriptionContext);
+  const pendingPurchaseId = useRef<string | null>(null);
   const { currency } = useContext(GlobalProductsContext);
   const [currentItems, setCurrentItems] = useState(currentList?.items ?? []);
   const [currentStatus, setCurrentStatus] = useState<string[]>([]);
@@ -212,6 +228,56 @@ export const useListContentViewModel = () => {
     setModalIsOpen(true);
   };
 
+  const subscriber = hasActiveSubscription(currentSubscription);
+
+  const openPremiumPlans = () => {
+    router.push(premiumDestination(Boolean(currentUser?.user.isAnonymous)));
+  };
+
+  const handleCompletePurchase = async () => {
+    if (!subscriber) {
+      openPremiumPlans();
+      return;
+    }
+
+    if (!currentList?.id || !currentUser?.user.uid) {
+      Alert.alert(t("something_wrong"), t("invalid_list"));
+      return;
+    }
+
+    if (!canMutateList(currentList, currentUser.user.uid)) {
+      Alert.alert(t("something_wrong"), t("purchase_completion_forbidden"));
+      return;
+    }
+
+    const purchaseId = takeCompletionId(pendingPurchaseId.current, () =>
+      Crypto.randomUUID(),
+    );
+    pendingPurchaseId.current = purchaseId;
+
+    try {
+      setLoading(true);
+      const snapshot = buildPurchaseSnapshot({
+        id: purchaseId,
+        list: currentList,
+        completedByUserId: currentUser.user.uid,
+        completedOn: new Date(),
+      });
+      await savePurchaseSnapshot(snapshot);
+      pendingPurchaseId.current = completionIdAfterAttempt(true, purchaseId);
+      await logAnalyticsEvent("purchase_completed", {
+        item_count: snapshot.items?.length ?? 0,
+      });
+      Alert.alert(t("great"), t("purchase_completed"));
+    } catch (error) {
+      pendingPurchaseId.current = completionIdAfterAttempt(false, purchaseId);
+      await logHandledError("complete_purchase", error);
+      Alert.alert(t("something_wrong"), t("purchase_completion_failed"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleCheckItem = (isChecked: boolean, listItem: ListItemType) => {
     setCurrentItem({ ...listItem, checked: isChecked });
     void logAnalyticsEvent("item_checked", { checked: isChecked });
@@ -268,5 +334,8 @@ export const useListContentViewModel = () => {
     handleRemoveItemFromList,
     handleEditItem,
     handleCheckItem,
+    subscriber,
+    handleCompletePurchase,
+    openPremiumPlans,
   };
 };

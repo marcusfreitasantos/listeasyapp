@@ -153,5 +153,22 @@
   "account_deleted": "Your account has been deleted successfully.",
   "account_deletion_error": "We were unable to delete your account. Please try again later.",
   "subscription_not_found": "Subscription not found.",
-  "unsupported_platform": "Unsupported Platform."
+  "unsupported_platform": "Unsupported Platform.",
+  "purchase_history": "History",
+  "purchase_history_locked_title": "Follow your purchases",
+  "purchase_history_locked_message": "Purchase history is part of the Essencial plan. Complete a purchase to keep that moment's total and items.",
+  "see_essencial_plan": "See Essencial",
+  "complete_purchase": "Complete purchase",
+  "purchase_completed": "The purchase was saved to your history.",
+  "purchase_completion_failed": "The purchase could not be saved. Please try again.",
+  "purchase_completion_forbidden": "You cannot complete this list.",
+  "no_purchases_found": "No completed purchases.",
+  "purchase_history_empty_hint": "History starts when you complete a purchase. Older lists are not reconstructed.",
+  "purchase_history_error": "The history could not be loaded.",
+  "purchase_history_error_hint": "Check your connection and try again.",
+  "try_again": "Try again",
+  "purchase_total_unavailable": "Total unavailable for this record",
+  "purchase_items_unavailable": "The items from this purchase were not recorded.",
+  "price_not_informed": "price not informed",
+  "untitled_list": "Untitled list"
 }

@@ -30,6 +30,10 @@ export const ListName = styled.Text`
   flex: 1;
 `;
 
+export const PurchaseActions = styled.View`
+  margin-bottom: ${({ theme }) => theme.defaultSizes.small};
+`;
+
 export const ListViewFooter = styled.View`
   flex-direction: row;
   justify-content: space-between;

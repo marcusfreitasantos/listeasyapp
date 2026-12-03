@@ -14,6 +14,8 @@ import { ListTotalPrice } from "../components/listTotalPrice";
 import { RenameListModal } from "../components/renameListModal";
 import { ItemsFilter } from "../components/itemsFilter";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/src/components/button";
+import { PremiumFeatureNotice } from "@/src/features/subscriptions/components/premiumFeatureNotice";
 
 export const SingleListView = () => {
   const { t } = useTranslation();
@@ -40,6 +42,9 @@ export const SingleListView = () => {
     currency,
     handleRemoveItemFromList,
     handleCheckItem,
+    subscriber,
+    handleCompletePurchase,
+    openPremiumPlans,
   } = useListContentViewModel();
 
   const router = useRouter();
@@ -124,6 +129,24 @@ export const SingleListView = () => {
               currentItem={currentItem}
             />
           )}
+
+          <S.PurchaseActions>
+            {subscriber ? (
+              <Button
+                btnText={t("complete_purchase")}
+                onPress={() => {
+                  void handleCompletePurchase();
+                }}
+              />
+            ) : (
+              <PremiumFeatureNotice
+                title={t("purchase_history_locked_title")}
+                message={t("purchase_history_locked_message")}
+                actionLabel={t("see_essencial_plan")}
+                onPress={openPremiumPlans}
+              />
+            )}
+          </S.PurchaseActions>
 
           <S.ListViewFooter>
             <ListTotalPrice
