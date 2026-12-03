@@ -48,3 +48,19 @@ export const ItemRow = styled.Text`
 export const RetryWrapper = styled.View`
   margin-top: ${({ theme }) => theme.defaultSizes.small};
 `;
+
+export const ReportBlock = styled.View`
+  margin-top: ${({ theme }) => theme.defaultSizes.small};
+  gap: ${({ theme }) => theme.defaultSizes.xxSmall};
+`;
+
+export const ReportTotal = styled.Text`
+  color: ${({ theme }) => theme.primaryColor};
+  font-family: ${({ theme }) => theme.defaultFontFamily};
+  font-size: ${({ theme }) => theme.defaultSizes.medium};
+  font-weight: 700;
+`;
+
+export const TabsSpacing = styled.View`
+  margin-bottom: ${({ theme }) => theme.defaultSizes.small};
+`;

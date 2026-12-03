@@ -170,5 +170,18 @@
   "purchase_total_unavailable": "Total não disponível neste registro",
   "purchase_items_unavailable": "Os itens desta compra não foram registrados.",
   "price_not_informed": "preço não informado",
-  "untitled_list": "Lista sem nome"
+  "untitled_list": "Lista sem nome",
+  "spending_reports": "Relatórios",
+  "period_last_7": "7 dias",
+  "period_last_30": "30 dias",
+  "period_this_month": "Este mês",
+  "period_previous_month": "Mês anterior",
+  "spent_in_period": "Gasto no período: {{amount}}",
+  "previous_period_total": "Período anterior: {{amount}}",
+  "spending_difference": "Diferença: {{amount}}",
+  "spending_percent_change": "Variação: {{percent}}%",
+  "no_previous_spending": "O período anterior não tem gastos registrados, então a variação percentual não é exibida.",
+  "incomplete_purchases_note": "{{count}} compra(s) deste período não entram na soma porque o total não foi registrado.",
+  "no_spending_in_period": "Nenhuma compra com total registrado neste período.",
+  "spending_evolution": "Evolução"
 }

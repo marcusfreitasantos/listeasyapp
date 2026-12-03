@@ -170,5 +170,18 @@
   "purchase_total_unavailable": "Total unavailable for this record",
   "purchase_items_unavailable": "The items from this purchase were not recorded.",
   "price_not_informed": "price not informed",
-  "untitled_list": "Untitled list"
+  "untitled_list": "Untitled list",
+  "spending_reports": "Reports",
+  "period_last_7": "7 days",
+  "period_last_30": "30 days",
+  "period_this_month": "This month",
+  "period_previous_month": "Previous month",
+  "spent_in_period": "Spent in this period: {{amount}}",
+  "previous_period_total": "Previous period: {{amount}}",
+  "spending_difference": "Difference: {{amount}}",
+  "spending_percent_change": "Change: {{percent}}%",
+  "no_previous_spending": "The previous period has no recorded spending, so the percentage change is not shown.",
+  "incomplete_purchases_note": "{{count}} purchase(s) in this period are excluded because their total was not recorded.",
+  "no_spending_in_period": "No purchase with a recorded total in this period.",
+  "spending_evolution": "Trend"
 }

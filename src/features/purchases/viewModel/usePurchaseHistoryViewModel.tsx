@@ -5,6 +5,7 @@ import { GlobalUserContext } from "@/src/context/userContext";
 import { GlobalProductsContext } from "@/src/context/productsContext";
 import { getPurchasesForUser } from "@/src/services/firebase/purchases";
 import { PurchaseSnapshot } from "@/src/features/purchases/model/purchase";
+import { SpendingPeriod } from "@/src/features/purchases/model/aggregateSpending";
 import {
   hasActiveSubscription,
   premiumDestination,
@@ -24,6 +25,8 @@ export const usePurchaseHistoryViewModel = () => {
   const [selectedPurchaseId, setSelectedPurchaseId] = useState<string | null>(
     null,
   );
+  const [section, setSection] = useState<"history" | "reports">("history");
+  const [period, setPeriod] = useState<SpendingPeriod>("last30");
 
   const userId = currentUser?.user.uid ?? "";
   const subscriber = hasActiveSubscription(currentSubscription);
@@ -77,5 +80,9 @@ export const usePurchaseHistoryViewModel = () => {
     reloadPurchases,
     togglePurchase,
     openPlans,
+    section,
+    setSection,
+    period,
+    setPeriod,
   };
 };
