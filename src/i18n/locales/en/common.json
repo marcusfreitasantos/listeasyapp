@@ -203,5 +203,12 @@
   "budget_error_empty": "Enter a budget amount.",
   "budget_error_invalid": "Enter a valid amount.",
   "budget_error_negative": "The budget cannot be negative.",
-  "budget_error_too_large": "The amount is above the accepted limit."
+  "budget_error_too_large": "The amount is above the accepted limit.",
+  "premium_promo_title": "More control over your shopping.",
+  "premium_promo_subtitle": "With the Essencial plan, you use List Easy without ads and keep a closer eye on your spending.",
+  "premium_promo_benefit_ads": "Use List Easy without ads.",
+  "premium_promo_benefit_history": "Review your history and follow how your purchases change.",
+  "premium_promo_benefit_budget": "Set a budget and follow the spending on each list.",
+  "premium_promo_cta": "See Essencial",
+  "premium_promo_skip": "Not now"
 }

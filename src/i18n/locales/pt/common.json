@@ -203,5 +203,12 @@
   "budget_error_empty": "Informe um valor para o orçamento.",
   "budget_error_invalid": "Informe um valor válido.",
   "budget_error_negative": "O orçamento não pode ser negativo.",
-  "budget_error_too_large": "O valor informado é maior que o limite aceito."
+  "budget_error_too_large": "O valor informado é maior que o limite aceito.",
+  "premium_promo_title": "Mais controle para suas compras.",
+  "premium_promo_subtitle": "Com o plano Essencial, você usa o List Easy sem anúncios e acompanha melhor os seus gastos.",
+  "premium_promo_benefit_ads": "Use o List Easy sem anúncios.",
+  "premium_promo_benefit_history": "Consulte seu histórico e acompanhe a evolução das compras.",
+  "premium_promo_benefit_budget": "Defina um orçamento e acompanhe seus gastos em cada lista.",
+  "premium_promo_cta": "Conhecer o Essencial",
+  "premium_promo_skip": "Agora não"
 }

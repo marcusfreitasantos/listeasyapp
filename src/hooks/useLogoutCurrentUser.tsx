@@ -3,6 +3,7 @@ import { GlobalUserContext } from "../context/userContext";
 import { logoutUser } from "../services/firebase/auth";
 import { useRouter } from "expo-router";
 import { useObservabilityViewModel } from "@/src/features/observability/viewModel/useObservabilityViewModel";
+import { releaseLaunchRedirect } from "@/src/features/subscriptions/model/premiumPromoSession";
 
 export const useLogoutCurrentUser = () => {
   const { logAnalyticsEvent, logHandledError } = useObservabilityViewModel();
@@ -18,6 +19,7 @@ export const useLogoutCurrentUser = () => {
     } catch (e) {
       await logHandledError("logout", e);
     } finally {
+      releaseLaunchRedirect();
       setCurrentUser(null);
       router.replace("/");
     }
