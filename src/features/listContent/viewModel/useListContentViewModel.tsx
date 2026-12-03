@@ -25,6 +25,10 @@ import {
   hasActiveSubscription,
   premiumDestination,
 } from "@/src/features/subscriptions/model/premiumAccess";
+import {
+  canEditBudget,
+  parseBudgetInput,
+} from "@/src/features/listsManager/model/budget";
 
 export const useListContentViewModel = () => {
   const { logAnalyticsEvent, logHandledError } = useObservabilityViewModel();
@@ -278,6 +282,85 @@ export const useListContentViewModel = () => {
     }
   };
 
+  const handleSaveBudget = async (raw: string) => {
+    if (!subscriber) {
+      openPremiumPlans();
+      return false;
+    }
+
+    if (!currentList?.id || !currentUser?.user.uid) {
+      Alert.alert(t("something_wrong"), t("invalid_list"));
+      return false;
+    }
+
+    if (!canEditBudget(currentList, currentUser.user.uid)) {
+      Alert.alert(t("something_wrong"), t("budget_edit_forbidden"));
+      return false;
+    }
+
+    const parsed = parseBudgetInput(raw);
+    if (!parsed.ok) {
+      const message =
+        parsed.reason === "empty"
+          ? t("budget_error_empty")
+          : parsed.reason === "negative"
+            ? t("budget_error_negative")
+            : parsed.reason === "too_large"
+              ? t("budget_error_too_large")
+              : t("budget_error_invalid");
+      Alert.alert(t("warning"), message);
+      return false;
+    }
+
+    try {
+      setLoading(true);
+      const updatedList = { ...currentList, budget: parsed.cents };
+      await updateListContent(updatedList);
+      setCurrentList(updatedList);
+      await logAnalyticsEvent("budget_saved");
+      return true;
+    } catch (error) {
+      await logHandledError("save_budget", error);
+      Alert.alert(t("something_wrong"), t("budget_save_failed"));
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeBudget = async () => {
+    if (!currentList?.id || !currentUser?.user.uid) return;
+    if (!canEditBudget(currentList, currentUser.user.uid)) {
+      Alert.alert(t("something_wrong"), t("budget_edit_forbidden"));
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await updateListContent({ ...currentList, budget: null });
+      const { budget: _budget, ...listWithoutBudget } = currentList;
+      setCurrentList(listWithoutBudget);
+      await logAnalyticsEvent("budget_removed");
+    } catch (error) {
+      await logHandledError("remove_budget", error);
+      Alert.alert(t("something_wrong"), t("budget_save_failed"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRemoveBudget = () => {
+    if (!subscriber) {
+      openPremiumPlans();
+      return;
+    }
+
+    Alert.alert(t("warning"), t("budget_will_be_removed"), [
+      { text: t("cancel") },
+      { text: t("confirm"), onPress: () => void removeBudget() },
+    ]);
+  };
+
   const handleCheckItem = (isChecked: boolean, listItem: ListItemType) => {
     setCurrentItem({ ...listItem, checked: isChecked });
     void logAnalyticsEvent("item_checked", { checked: isChecked });
@@ -337,5 +420,10 @@ export const useListContentViewModel = () => {
     subscriber,
     handleCompletePurchase,
     openPremiumPlans,
+    handleSaveBudget,
+    handleRemoveBudget,
+    canEditCurrentBudget: currentList
+      ? canEditBudget(currentList, currentUser?.user.uid ?? "")
+      : false,
   };
 };

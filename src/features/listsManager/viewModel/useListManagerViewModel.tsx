@@ -14,6 +14,7 @@ import { shareAsync } from "expo-sharing";
 import { GlobalProductsContext } from "@/src/context/productsContext";
 import { useTranslation } from "react-i18next";
 import { ListEntityType } from "../model/list";
+import { buildDuplicatedList } from "../model/duplicateList";
 import { useBuildPDFTemplate } from "./useBuildPDFTemplate";
 import { router } from "expo-router";
 import { useObservabilityViewModel } from "@/src/features/observability/viewModel/useObservabilityViewModel";
@@ -88,16 +89,7 @@ export const useListManagerViewModel = () => {
     if (currentUser?.user?.uid) {
       try {
         setLoading(true);
-        const { id: _originalId, ...listWithoutId } = listData;
-        const duplicatedListTitle = listData.title.includes("_")
-          ? listData.title.split("_")
-          : [listData.title, "1"];
-        const duplicatedList = {
-          ...listWithoutId,
-          title: `${duplicatedListTitle[0]}_${parseInt(duplicatedListTitle[1]) + 1}`,
-        };
-
-        await insertNewList(duplicatedList);
+        await insertNewList(buildDuplicatedList(listData));
         await logAnalyticsEvent("list_duplicated", {
           is_anonymous: Boolean(currentUser.user.isAnonymous),
           list_count_after: currentUserLists.length + 1,

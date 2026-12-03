@@ -9,11 +9,13 @@ import {
   doc,
   updateDoc,
   deleteDoc,
+  deleteField,
   FirebaseFirestoreTypes,
   serverTimestamp,
   addDoc,
 } from "@react-native-firebase/firestore";
 import { ListEntityType } from "@/src/features/listsManager/model/list";
+import { resolveBudgetWrite } from "@/src/features/listsManager/model/budget";
 import { useObservabilityViewModel } from "@/src/features/observability/viewModel/useObservabilityViewModel";
 
 const { withPerformanceTrace } = useObservabilityViewModel();
@@ -112,10 +114,28 @@ export const updateListContent = async (currentList: ListEntityType) => {
   return withPerformanceTrace("firestore_update_list", async () => {
     try {
       const listRef = doc(listsCollection, currentList.id);
-      await updateDoc(listRef, {
-        ...currentList,
-        updatedAt: serverTimestamp(),
-      });
+      const { budget, ...listFields } = currentList;
+      const budgetWrite = resolveBudgetWrite(budget);
+      const updatedAt = serverTimestamp();
+
+      if (budgetWrite.action === "delete") {
+        await updateDoc(listRef, {
+          ...listFields,
+          budget: deleteField(),
+          updatedAt,
+        });
+      } else if (budgetWrite.action === "set") {
+        await updateDoc(listRef, {
+          ...listFields,
+          budget: budgetWrite.cents,
+          updatedAt,
+        });
+      } else {
+        await updateDoc(listRef, {
+          ...listFields,
+          updatedAt,
+        });
+      }
     } catch (error) {
       throw new Error(`Error updating list: ${error}`);
     }

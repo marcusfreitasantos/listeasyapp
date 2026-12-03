@@ -16,6 +16,7 @@ import { ItemsFilter } from "../components/itemsFilter";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/button";
 import { PremiumFeatureNotice } from "@/src/features/subscriptions/components/premiumFeatureNotice";
+import { ListBudget } from "../components/listBudget";
 
 export const SingleListView = () => {
   const { t } = useTranslation();
@@ -45,6 +46,9 @@ export const SingleListView = () => {
     subscriber,
     handleCompletePurchase,
     openPremiumPlans,
+    handleSaveBudget,
+    handleRemoveBudget,
+    canEditCurrentBudget,
   } = useListContentViewModel();
 
   const router = useRouter();
@@ -129,6 +133,20 @@ export const SingleListView = () => {
               currentItem={currentItem}
             />
           )}
+
+          <ListBudget
+            subscriber={subscriber}
+            totalPrice={currentList.totalPrice}
+            budget={currentList.budget}
+            currency={currency}
+            canEdit={canEditCurrentBudget}
+            hasItemsWithoutPrice={currentList.items.some(
+              (item) => item.price <= 0,
+            )}
+            onSave={handleSaveBudget}
+            onRemove={handleRemoveBudget}
+            onOpenPlans={openPremiumPlans}
+          />
 
           <S.PurchaseActions>
             {subscriber ? (
