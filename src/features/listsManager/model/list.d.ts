@@ -15,7 +15,8 @@ export type ListEntityType = {
   createdAt?: string;
   updatedAt?: string;
   totalPrice: number;
-  items: ListItem[];
+  items: ListItemType[];
+  budget?: number | null;
   authorId: string;
   colaborators?: InvitedUserEntity[];
   colaboratorsIds?: string[];
