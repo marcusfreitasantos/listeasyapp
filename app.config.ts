@@ -1,5 +1,5 @@
 import { ExpoConfig } from "@expo/config";
-const appVersion = "4.3.1";
+const appVersion = "4.4.0";
 const bgColor = "#222222";
 const isLocal = false;
 

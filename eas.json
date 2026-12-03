@@ -21,7 +21,8 @@
       "channel": "production",
       "autoIncrement": true,
       "env": {
-        "RCT_USE_PREBUILT_RNCORE": "0"
+        "RCT_USE_PREBUILT_RNCORE": "0",
+        "EAS_BUILD_DISABLE_NPM_CACHE": "1"
       }
     }
   },
