@@ -5,12 +5,10 @@ type TabItemProps = {
 };
 
 export const TabsBtnWrapper = styled.View`
-  background-color: ${({ theme }) => theme.secondaryColor};
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: ${({ theme }) => theme.defaultSizes.medium};
-  padding: ${({ theme }) => theme.defaultContainerSpacing};
   width: 100%;
 `;
 

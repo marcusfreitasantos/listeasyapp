@@ -9,3 +9,10 @@ export const parseLocalDate = (value: string) => {
   const [year, month, day] = value.split("-").map(Number);
   return new Date(year, month - 1, day);
 };
+
+export const formatPurchaseDate = (value: string, language: string) =>
+  parseLocalDate(value).toLocaleDateString(language, {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });

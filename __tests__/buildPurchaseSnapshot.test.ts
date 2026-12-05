@@ -1,6 +1,6 @@
 import { ListEntityType } from "@/src/features/listsManager/model/list";
 import { buildPurchaseSnapshot } from "@/src/features/purchases/model/buildPurchaseSnapshot";
-import { formatLocalDate } from "@/src/features/purchases/model/completedLocalDate";
+import { formatLocalDate } from "@/src/utils/formatPurchaseDate";
 import {
   canReadPurchase,
   isCompletedPurchase,

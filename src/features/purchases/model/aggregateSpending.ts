@@ -1,4 +1,7 @@
-import { formatLocalDate, parseLocalDate } from "./completedLocalDate";
+import {
+  formatLocalDate,
+  parseLocalDate,
+} from "@/src/utils/formatPurchaseDate";
 import { hasUsableTotal, PurchaseSnapshot } from "./purchase";
 
 export type SpendingPeriod =

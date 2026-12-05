@@ -1,6 +1,6 @@
 import { ListEntityType, ListItemType } from "@/src/features/listsManager/model/list";
 import { calculateCurrentListTotal } from "@/src/utils/calculateCurrentListTotal";
-import { formatLocalDate } from "./completedLocalDate";
+import { formatLocalDate } from "@/src/utils/formatPurchaseDate";
 import { canMutateList, PurchaseSnapshot } from "./purchase";
 
 type BuildPurchaseSnapshotInput = {
