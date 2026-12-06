@@ -1,13 +1,44 @@
 import styled from "styled-components/native";
 
-export const PurchaseTitle = styled.Text`
+export const ChartFrame = styled.View`
+  min-height: 140px;
+`;
+
+export const CardsRow = styled.View`
+  flex-direction: row;
+  gap: ${({ theme }) => theme.defaultSizes.xxSmall};
+  margin-top: ${({ theme }) => theme.defaultSizes.small};
+`;
+
+export const SummaryCard = styled.View`
+  flex: 1;
+  background-color: ${({ theme }) => theme.thirdColor};
+  border-radius: ${({ theme }) => theme.defaultBorderRadius};
+  padding: ${({ theme }) => theme.defaultSizes.small};
+`;
+
+export const AverageCard = styled.View`
+  background-color: ${({ theme }) => theme.thirdColor};
+  border-radius: ${({ theme }) => theme.defaultBorderRadius};
+  padding: ${({ theme }) => theme.defaultSizes.small};
+  margin-top: ${({ theme }) => theme.defaultSizes.xxSmall};
+`;
+
+export const CardLabel = styled.Text`
+  color: ${({ theme }) => theme.textColor};
+  font-family: ${({ theme }) => theme.defaultFontFamily};
+  font-size: ${({ theme }) => theme.defaultSizes.small};
+`;
+
+export const CardValue = styled.Text`
   color: ${({ theme }) => theme.primaryColor};
   font-family: ${({ theme }) => theme.defaultFontFamily};
   font-size: ${({ theme }) => theme.defaultSizes.medium};
   font-weight: 700;
+  margin-top: ${({ theme }) => theme.defaultSizes.xxSmall};
 `;
 
-export const PurchaseMeta = styled.Text`
+export const TrendText = styled.Text`
   color: ${({ theme }) => theme.textColor};
   font-family: ${({ theme }) => theme.defaultFontFamily};
   font-size: ${({ theme }) => theme.defaultSizes.small};
@@ -19,22 +50,9 @@ export const LimitationText = styled.Text`
   font-family: ${({ theme }) => theme.defaultFontFamily};
   font-size: ${({ theme }) => theme.defaultSizes.small};
   font-style: italic;
+  margin-top: ${({ theme }) => theme.defaultSizes.xxSmall};
 `;
 
-export const ItemRow = styled.Text`
-  color: ${({ theme }) => theme.textColor};
-  font-family: ${({ theme }) => theme.defaultFontFamily};
-  font-size: ${({ theme }) => theme.defaultSizes.small};
-`;
-
-export const ReportBlock = styled.View`
-  margin-top: ${({ theme }) => theme.defaultSizes.small};
-  gap: ${({ theme }) => theme.defaultSizes.xxSmall};
-`;
-
-export const ReportTotal = styled.Text`
-  color: ${({ theme }) => theme.primaryColor};
-  font-family: ${({ theme }) => theme.defaultFontFamily};
-  font-size: ${({ theme }) => theme.defaultSizes.medium};
-  font-weight: 700;
+export const ReportHeader = styled.View`
+  margin-bottom: ${({ theme }) => theme.defaultSizes.small};
 `;

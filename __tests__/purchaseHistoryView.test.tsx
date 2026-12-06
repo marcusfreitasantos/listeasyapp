@@ -110,9 +110,16 @@ describe("PurchaseHistoryView", () => {
 
   it("shows an empty history for a subscriber", async () => {
     mockGetPurchases.mockResolvedValue([]);
-    const { findByText } = renderHistory({ status: "active" });
+    const { findByText, findAllByText, queryByText } = renderHistory({
+      status: "active",
+    });
     expect(await findByText("no_purchases_found")).toBeTruthy();
     expect(await findByText("purchase_history_empty_hint")).toBeTruthy();
+    expect(await findAllByText("purchase_history_screen_title")).toHaveLength(1);
+    expect(await findByText("spent_last_six_months")).toBeTruthy();
+    expect(await findByText("six_month_report_intro")).toBeTruthy();
+    expect(queryByText("spending_reports")).toBeNull();
+    expect(queryByText("purchase_history")).toBeNull();
   });
 
   it("shows the saved purchase and an incomplete legacy total", async () => {
@@ -145,9 +152,18 @@ describe("PurchaseHistoryView", () => {
       },
     ]);
 
-    const { findByText, getByText } = renderHistory({ status: "active" });
+    const { findByText, getByText, getByTestId, queryByText } = renderHistory({
+      status: "active",
+    });
 
     expect(await findByText("Mercado")).toBeTruthy();
+    expect(getByTestId("spending-bar-chart")).toBeTruthy();
+    expect(getByText("spent_last_six_months")).toBeTruthy();
+    expect(getByText("items_last_six_months")).toBeTruthy();
+    expect(getByText("average_last_six_months")).toBeTruthy();
+    expect(getByText("six_month_report_intro")).toBeTruthy();
+    expect(queryByText("spending_reports")).toBeNull();
+    expect(queryByText("period_last_30")).toBeNull();
     expect(getByText("Feira")).toBeTruthy();
     expect(getByText("purchase_total_unavailable")).toBeTruthy();
 

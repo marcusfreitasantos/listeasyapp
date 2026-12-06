@@ -158,3 +158,125 @@ export const comparePeriodTotals = (
     percentChange: Math.round((difference * 100) / previousTotal),
   };
 };
+
+const SIX_MONTHS = 6;
+const HALF_WINDOW = 3;
+const CURRENCY_MINOR_UNITS = 100;
+export const SPENDING_GRID_STEP = 100 * CURRENCY_MINOR_UNITS;
+
+export type SpendingTrend = "up" | "down" | "flat";
+
+export type MonthlySpending = {
+  month: string;
+  total: number;
+};
+
+export type SixMonthSpending = {
+  range: DateRange;
+  months: MonthlySpending[];
+  total: number;
+  itemCount: number;
+  incompleteCount: number;
+  average: number;
+  trend: SpendingTrend;
+};
+
+const monthKey = (year: number, monthIndex: number) => {
+  const month = String(monthIndex + 1).padStart(2, "0");
+  return `${year}-${month}`;
+};
+
+export const getLastSixMonthWindow = (today: Date) => {
+  const localToday = startOfLocalDay(today);
+  const months = Array.from({ length: SIX_MONTHS }, (_, index) => {
+    const monthDate = new Date(
+      localToday.getFullYear(),
+      localToday.getMonth() - (SIX_MONTHS - 1 - index),
+      1,
+    );
+    return monthKey(monthDate.getFullYear(), monthDate.getMonth());
+  });
+
+  return {
+    range: {
+      start: `${months[0]}-01`,
+      end: formatLocalDate(localToday),
+    },
+    months,
+  };
+};
+
+const itemQuantity = (purchase: PurchaseSnapshot) =>
+  purchase.items?.reduce((sum, item) => {
+    if (typeof item.quantity !== "number" || !Number.isFinite(item.quantity)) {
+      return sum;
+    }
+    return sum + item.quantity;
+  }, 0) ?? 0;
+
+const spendingTrend = (months: MonthlySpending[]): SpendingTrend => {
+  const earlier = months
+    .slice(0, HALF_WINDOW)
+    .reduce((sum, month) => sum + month.total, 0);
+  const recent = months
+    .slice(HALF_WINDOW)
+    .reduce((sum, month) => sum + month.total, 0);
+
+  if (recent > earlier) return "up";
+  if (recent < earlier) return "down";
+  return "flat";
+};
+
+export const aggregateSixMonthSpending = (
+  purchases: PurchaseSnapshot[],
+  today: Date,
+): SixMonthSpending => {
+  const window = getLastSixMonthWindow(today);
+  const totals = new Map(window.months.map((month) => [month, 0]));
+  let total = 0;
+  let itemCount = 0;
+  let incompleteCount = 0;
+
+  for (const purchase of purchases) {
+    if (
+      !purchase.completedLocalDate ||
+      !isInsideRange(purchase.completedLocalDate, window.range)
+    ) {
+      continue;
+    }
+
+    itemCount += itemQuantity(purchase);
+
+    if (!hasUsableTotal(purchase)) {
+      incompleteCount += 1;
+      continue;
+    }
+
+    const month = purchase.completedLocalDate.slice(0, 7);
+    if (!totals.has(month)) continue;
+
+    total += purchase.totalPrice;
+    totals.set(month, (totals.get(month) ?? 0) + purchase.totalPrice);
+  }
+
+  const months = window.months.map((month) => ({
+    month,
+    total: totals.get(month) ?? 0,
+  }));
+
+  return {
+    range: window.range,
+    months,
+    total,
+    itemCount,
+    incompleteCount,
+    average: total / SIX_MONTHS,
+    trend: spendingTrend(months),
+  };
+};
+
+export const spendingAxisMax = (monthTotals: number[]) => {
+  const peak = Math.max(0, ...monthTotals, 0);
+  if (peak === 0) return 0;
+  return Math.ceil(peak / SPENDING_GRID_STEP) * SPENDING_GRID_STEP;
+};

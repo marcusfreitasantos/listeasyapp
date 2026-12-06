@@ -2,7 +2,6 @@ import { FlatList } from "react-native-gesture-handler";
 import { RefreshControl } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/button";
-import { DynamicTabsMenu } from "@/src/components/dynamicTabsMenu";
 import { ListEmpty } from "@/src/components/listEmpty";
 import { LoadingSpinner } from "@/src/components/loadingSpinner";
 import { PremiumFeatureNotice } from "@/src/features/subscriptions/components/premiumFeatureNotice";
@@ -23,16 +22,7 @@ export const PurchaseHistoryView = () => {
     reloadPurchases,
     togglePurchase,
     openPlans,
-    section,
-    setSection,
-    period,
-    setPeriod,
   } = usePurchaseHistoryViewModel();
-
-  const sectionOptions = [
-    { label: t("purchase_history"), value: "history" },
-    { label: t("spending_reports"), value: "reports" },
-  ];
 
   if (!subscriber) {
     return (
@@ -57,13 +47,9 @@ export const PurchaseHistoryView = () => {
 
   return (
     <S.HistoryView>
-      <DynamicTabsMenu
-        options={sectionOptions}
-        selectedOption={section}
-        onSelectOption={(value) => setSection(value as "history" | "reports")}
-      />
       {loadFailed ? (
         <>
+          <S.PageTitle>{t("purchase_history_screen_title")}</S.PageTitle>
           <ListEmpty
             title={t("purchase_history_error")}
             text={t("purchase_history_error_hint")}
@@ -72,20 +58,24 @@ export const PurchaseHistoryView = () => {
             <Button btnText={t("try_again")} onPress={reloadPurchases} />
           </S.RetryWrapper>
         </>
-      ) : section === "reports" ? (
-        <SpendingReportSection
-          purchases={purchases}
-          period={period}
-          currency={currency}
-          language={i18n.language}
-          onSelectPeriod={setPeriod}
-        />
       ) : (
         <FlatList
+          style={{ flex: 1 }}
           data={purchases}
           keyExtractor={(item) => item.id}
           refreshControl={
             <RefreshControl refreshing={loading} onRefresh={reloadPurchases} />
+          }
+          ListHeaderComponent={
+            <>
+              <S.PageTitle>{t("purchase_history_screen_title")}</S.PageTitle>
+              <S.ReportIntro>{t("six_month_report_intro")}</S.ReportIntro>
+              <SpendingReportSection
+                purchases={purchases}
+                currency={currency}
+                language={i18n.language}
+              />
+            </>
           }
           ListEmptyComponent={() => (
             <ListEmpty
