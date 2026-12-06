@@ -6,11 +6,17 @@ import { DrawerCustomContent } from "@/src/components/drawerCustomContent";
 import { FeatherIconName } from "@/@types/icons";
 import { useContext } from "react";
 import { GlobalUserContext } from "@/src/context/userContext";
+import { GlobalSubscriptionContext } from "@/src/context/subscriptionContext";
+import {
+  hasActiveSubscription,
+  historyMenuRoute,
+} from "@/src/features/subscriptions/model/premiumAccess";
 import { useTranslation } from "react-i18next";
 
 export default function Layout() {
   const { t } = useTranslation();
   const { currentUser } = useContext(GlobalUserContext);
+  const { currentSubscription } = useContext(GlobalSubscriptionContext);
   const windowWidth = Dimensions.get("window").width;
   const drawerWidth = (windowWidth * 80) / 100;
   const showSubs = !currentUser?.user.isAnonymous;
@@ -23,7 +29,7 @@ export default function Layout() {
       showItem: true,
     },
     {
-      route: "purchaseHistory",
+      route: historyMenuRoute(hasActiveSubscription(currentSubscription)),
       title: t("purchase_history"),
       iconName: "clock" as FeatherIconName,
       showItem: true,

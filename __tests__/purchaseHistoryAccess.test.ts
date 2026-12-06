@@ -1,6 +1,7 @@
 import { completionIdAfterAttempt, takeCompletionId } from "@/src/features/purchases/model/completionAttempt";
 import {
   hasActiveSubscription,
+  historyMenuRoute,
   premiumDestination,
   shouldShowRestorePurchases,
 } from "@/src/features/subscriptions/model/premiumAccess";
@@ -24,6 +25,11 @@ describe("premium access", () => {
     expect(hasActiveSubscription({ status: "active" })).toBe(true);
     expect(hasActiveSubscription({ status: "inactive" })).toBe(false);
     expect(hasActiveSubscription(null)).toBe(false);
+  });
+
+  it("opens the promo instead of history when there is no active subscription", () => {
+    expect(historyMenuRoute(true)).toBe("purchaseHistory");
+    expect(historyMenuRoute(false)).toBe("/premium-promo");
   });
 
   it("sends anonymous users to signup and accounts to the existing plans screen", () => {
