@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Button } from "@/src/components/button";
 import { calculateBudgetProgress } from "@/src/features/listsManager/model/budget";
+import { isListCompleted } from "@/src/features/listsManager/model/isListCompleted";
 import { ListActionsMenu } from "../components/listSideMenu";
 
 export const SingleListView = () => {
@@ -157,7 +158,8 @@ export const SingleListView = () => {
             />
           )}
 
-          {currentList.items.length > 0 && (
+          {currentList.items.length > 0 &&
+            !isListCompleted(currentList.items) && (
             <S.PurchaseActions>
               <Button
                 btnText={t("finish_list")}
