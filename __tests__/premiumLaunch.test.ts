@@ -36,9 +36,10 @@ describe("premium launch", () => {
 
     resetPremiumPromoSession();
 
+    expect(hasShownPremiumPromo()).toBe(false);
     expect(
       resolveLaunchDestination({
-        subscriptionStatus: "unknown",
+        subscriptionStatus: "inactive",
         hasPendingInvites: false,
         promoAlreadyShown: hasShownPremiumPromo(),
       }),
