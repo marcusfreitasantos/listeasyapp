@@ -18,6 +18,7 @@ import { useState } from "react";
 import { Button } from "@/src/components/button";
 import { calculateBudgetProgress } from "@/src/features/listsManager/model/budget";
 import { isListCompleted } from "@/src/features/listsManager/model/isListCompleted";
+import { sumItemQuantities } from "@/src/features/listsManager/model/sumItemQuantities";
 import { ListActionsMenu } from "../components/listSideMenu";
 
 export const SingleListView = () => {
@@ -173,7 +174,7 @@ export const SingleListView = () => {
           <S.ListViewFooter>
             <ListTotalPrice
               totalPrice={currentList.totalPrice}
-              totalItems={currentList.items.length}
+              totalItems={sumItemQuantities(currentList.items)}
               currency={currency}
               remaining={
                 budgetProgress.status === "unset"

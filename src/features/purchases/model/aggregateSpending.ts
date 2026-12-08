@@ -2,6 +2,7 @@ import {
   formatLocalDate,
   parseLocalDate,
 } from "@/src/utils/formatPurchaseDate";
+import { sumItemQuantities } from "@/src/features/listsManager/model/sumItemQuantities";
 import { hasUsableTotal, PurchaseSnapshot } from "./purchase";
 
 export type SpendingPeriod =
@@ -207,12 +208,7 @@ export const getLastSixMonthWindow = (today: Date) => {
 };
 
 const itemQuantity = (purchase: PurchaseSnapshot) =>
-  purchase.items?.reduce((sum, item) => {
-    if (typeof item.quantity !== "number" || !Number.isFinite(item.quantity)) {
-      return sum;
-    }
-    return sum + item.quantity;
-  }, 0) ?? 0;
+  sumItemQuantities(purchase.items);
 
 const spendingTrend = (months: MonthlySpending[]): SpendingTrend => {
   const earlier = months

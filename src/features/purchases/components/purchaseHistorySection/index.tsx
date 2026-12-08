@@ -5,6 +5,7 @@ import {
 } from "@/src/features/purchases/model/purchase";
 import { formatPriceWithCurrency } from "@/src/utils/formatPriceWithCurrency";
 import { formatPurchaseDate } from "@/src/utils/formatPurchaseDate";
+import { sumItemQuantities } from "@/src/features/listsManager/model/sumItemQuantities";
 import * as S from "./styles";
 
 type PurchaseRowProps = {
@@ -23,7 +24,9 @@ export const PurchaseHistorySection = ({
   onPress,
 }: PurchaseRowProps) => {
   const { t } = useTranslation();
-  const itemCount = purchase.items?.length;
+  const itemCount = purchase.items
+    ? sumItemQuantities(purchase.items)
+    : undefined;
   const usableTotal = hasUsableTotal(purchase);
 
   return (
