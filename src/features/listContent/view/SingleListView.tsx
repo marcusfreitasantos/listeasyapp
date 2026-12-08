@@ -14,6 +14,13 @@ import { ListTotalPrice } from "../components/listTotalPrice";
 import { RenameListModal } from "../components/renameListModal";
 import { ItemsFilter } from "../components/itemsFilter";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { Button } from "@/src/components/button";
+import { calculateBudgetProgress } from "@/src/features/listsManager/model/budget";
+import { isListCompleted } from "@/src/features/listsManager/model/isListCompleted";
+import { shouldShowFinishList } from "../model/shouldShowFinishList";
+import { sumItemQuantities } from "@/src/features/listsManager/model/sumItemQuantities";
+import { ListActionsMenu } from "../components/listSideMenu";
 
 export const SingleListView = () => {
   const { t } = useTranslation();
@@ -40,7 +47,17 @@ export const SingleListView = () => {
     currency,
     handleRemoveItemFromList,
     handleCheckItem,
+    handleFinishList,
+    subscriber,
+    handleClearList,
+    handleSaveBudget,
+    handleRemoveBudget,
   } = useListContentViewModel();
+  const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
+  const budgetProgress = calculateBudgetProgress(
+    currentList?.totalPrice ?? 0,
+    currentList?.budget,
+  );
 
   const router = useRouter();
   const theme = useTheme();
@@ -68,16 +85,34 @@ export const SingleListView = () => {
 
             <Feather
               size={iconSize}
-              name="edit"
+              name={actionsMenuOpen ? "chevron-up" : "chevron-down"}
               color={theme.primaryColor}
-              onPress={() => setRenameModalIsOpen(!renameModalIsOpen)}
+              onPress={() => setActionsMenuOpen((open) => !open)}
             />
           </S.ListViewHeader>
+
+          {actionsMenuOpen && (
+            <ListActionsMenu
+              budget={currentList.budget}
+              currency={currency}
+              onRename={() => {
+                setActionsMenuOpen(false);
+                setRenameModalIsOpen(true);
+              }}
+              onClear={() => {
+                setActionsMenuOpen(false);
+                handleClearList();
+              }}
+              onSaveBudget={handleSaveBudget}
+              onRemoveBudget={handleRemoveBudget}
+            />
+          )}
 
           {renameModalIsOpen && (
             <RenameListModal
               listName={currentList.title}
               handleSubmit={updateListName}
+              onCancel={() => setRenameModalIsOpen(false)}
             />
           )}
 
@@ -102,6 +137,7 @@ export const SingleListView = () => {
           {showItemsFilter && <ItemsFilter filterMethod={setCurrentStatus} />}
 
           <FlatList
+            style={{ flex: 1 }}
             data={currentItems.filter((item) =>
               item.name.toLowerCase().includes(searchTerm.toLowerCase()),
             )}
@@ -125,11 +161,32 @@ export const SingleListView = () => {
             />
           )}
 
+          {shouldShowFinishList({
+            hasItems: currentList.items.length > 0,
+            allItemsChecked: isListCompleted(currentList.items),
+            subscriber,
+            purchaseSnapshotId: currentList.purchaseSnapshotId,
+          }) && (
+            <S.PurchaseActions>
+              <Button
+                btnText={t("finish_list")}
+                onPress={() => {
+                  void handleFinishList();
+                }}
+              />
+            </S.PurchaseActions>
+          )}
+
           <S.ListViewFooter>
             <ListTotalPrice
               totalPrice={currentList.totalPrice}
-              totalItems={currentList.items.length}
+              totalItems={sumItemQuantities(currentList.items)}
               currency={currency}
+              remaining={
+                budgetProgress.status === "unset"
+                  ? null
+                  : budgetProgress.remaining
+              }
             />
 
             <AddItemBtn
@@ -137,6 +194,7 @@ export const SingleListView = () => {
               onPress={() => handleAddNewItem()}
             />
           </S.ListViewFooter>
+
         </>
       )}
     </S.ListView>

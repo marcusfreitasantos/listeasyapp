@@ -11,6 +11,7 @@ type ListCardProps = {
   list: ListEntityType;
   currency?: string | null;
   isColaborator: boolean;
+  isCompleted?: boolean;
   totalPriceText: string;
   listCardSubtitle: string;
   listMenuOptions: (list: ListEntityType) => ListMenuProps["options"];
@@ -21,6 +22,7 @@ export const ListCard = ({
   list,
   currency,
   isColaborator,
+  isCompleted = false,
   totalPriceText,
   listCardSubtitle,
   listMenuOptions,
@@ -34,6 +36,7 @@ export const ListCard = ({
     <S.ListCardWrapper
       onPress={() => handleEditList(list)}
       isColaborator={isColaborator}
+      isCompleted={isCompleted}
     >
       <S.ListCardHeader>
         <S.ListCardTitle numberOfLines={1}>{list.title}</S.ListCardTitle>

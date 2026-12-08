@@ -1,7 +1,8 @@
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext, useEffect, useRef } from "react";
 import { GlobalListContext } from "@/src/context/listContext";
+import { GlobalUserContext } from "@/src/context/userContext";
 import { updateListContent } from "@/src/services/firebase/lists";
-import { ListItemType } from "../../listsManager/model/list";
+import { ListEntityType, ListItemType } from "../../listsManager/model/list";
 import { calculateCurrentListTotal } from "@/src/utils/calculateCurrentListTotal";
 import { useInterstitialAd, TestIds } from "react-native-google-mobile-ads";
 import { useIsFocused } from "@react-navigation/native";
@@ -12,12 +13,29 @@ import * as Crypto from "expo-crypto";
 import { reaisToCents, centsToReais } from "@/src/utils/convertCurrency";
 import { GlobalProductsContext } from "@/src/context/productsContext";
 import { useObservabilityViewModel } from "@/src/features/observability/viewModel/useObservabilityViewModel";
+import { buildPurchaseSnapshot } from "@/src/features/purchases/model/buildPurchaseSnapshot";
+import {
+  completionIdAfterAttempt,
+  takeCompletionId,
+} from "@/src/features/purchases/model/completionAttempt";
+import { canMutateList } from "@/src/features/purchases/model/purchase";
+import { savePurchaseSnapshot } from "@/src/services/firebase/purchases";
+import { hasActiveSubscription } from "@/src/features/subscriptions/model/premiumAccess";
+import {
+  canEditBudget,
+  parseBudgetInput,
+} from "@/src/features/listsManager/model/budget";
+
+const readyForAnotherPurchase = (list: ListEntityType): ListEntityType =>
+  list.purchaseSnapshotId ? { ...list, purchaseSnapshotId: null } : list;
 
 export const useListContentViewModel = () => {
   const { logAnalyticsEvent, logHandledError } = useObservabilityViewModel();
   const { t } = useTranslation();
   const { currentList, setCurrentList } = useContext(GlobalListContext);
+  const { currentUser } = useContext(GlobalUserContext);
   const { currentSubscription } = useContext(GlobalSubscriptionContext);
+  const pendingPurchaseId = useRef<string | null>(null);
   const { currency } = useContext(GlobalProductsContext);
   const [currentItems, setCurrentItems] = useState(currentList?.items ?? []);
   const [currentStatus, setCurrentStatus] = useState<string[]>([]);
@@ -53,11 +71,11 @@ export const useListContentViewModel = () => {
 
       const updatedItems = [...currentList.items, listItems];
 
-      const updatedList = {
+      const updatedList = readyForAnotherPurchase({
         ...currentList,
         totalPrice: calculateCurrentListTotal(updatedItems),
         items: updatedItems,
-      };
+      });
 
       await updateListContent(updatedList);
       setCurrentList(updatedList);
@@ -102,11 +120,11 @@ export const useListContentViewModel = () => {
         item.id === updatedItem.id ? updatedItem : item,
       );
 
-      const updatedList = {
+      const updatedList = readyForAnotherPurchase({
         ...currentList,
         totalPrice: calculateCurrentListTotal(updatedItems),
         items: updatedItems,
-      };
+      });
 
       await updateListContent(updatedList);
       setCurrentList(updatedList);
@@ -129,11 +147,11 @@ export const useListContentViewModel = () => {
         (item) => item.id !== itemToRemoveId,
       );
 
-      const updatedList = {
+      const updatedList = readyForAnotherPurchase({
         ...currentList,
         totalPrice: calculateCurrentListTotal(itemsUpdated),
         items: itemsUpdated,
-      };
+      });
 
       await updateListContent(updatedList);
       setCurrentList(updatedList);
@@ -212,6 +230,177 @@ export const useListContentViewModel = () => {
     setModalIsOpen(true);
   };
 
+  const subscriber = hasActiveSubscription(currentSubscription);
+
+  const handleFinishList = async () => {
+    if (!currentList?.id || !currentUser?.user.uid) {
+      Alert.alert(t("something_wrong"), t("invalid_list"));
+      return;
+    }
+
+    if (!canMutateList(currentList, currentUser.user.uid)) {
+      Alert.alert(t("something_wrong"), t("purchase_completion_forbidden"));
+      return;
+    }
+
+    const checkedItems = currentList.items.map((item) => ({
+      ...item,
+      checked: true,
+    }));
+    const updatedList = {
+      ...currentList,
+      items: checkedItems,
+      totalPrice: calculateCurrentListTotal(checkedItems),
+    };
+
+    try {
+      setLoading(true);
+      await updateListContent(updatedList);
+      setCurrentList(updatedList);
+      await logAnalyticsEvent("list_finished", {
+        item_count: checkedItems.length,
+      });
+
+      if (subscriber) {
+        const purchaseId = takeCompletionId(pendingPurchaseId.current, () =>
+          Crypto.randomUUID(),
+        );
+        pendingPurchaseId.current = purchaseId;
+
+        try {
+          await savePurchaseSnapshot(
+            buildPurchaseSnapshot({
+              id: purchaseId,
+              list: updatedList,
+              completedByUserId: currentUser.user.uid,
+              completedOn: new Date(),
+            }),
+          );
+          const recordedList = {
+            ...updatedList,
+            purchaseSnapshotId: purchaseId,
+          };
+          await updateListContent(recordedList);
+          setCurrentList(recordedList);
+          pendingPurchaseId.current = completionIdAfterAttempt(true, purchaseId);
+        } catch (error) {
+          pendingPurchaseId.current = completionIdAfterAttempt(
+            false,
+            purchaseId,
+          );
+          await logHandledError("complete_purchase", error);
+          Alert.alert(t("something_wrong"), t("purchase_completion_failed"));
+        }
+      }
+    } catch (error) {
+      await logHandledError("finish_list", error);
+      Alert.alert(t("something_wrong"), t("purchase_completion_failed"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const clearListItems = async () => {
+    if (!currentList?.id || !currentUser?.user.uid) return;
+    if (!canMutateList(currentList, currentUser.user.uid)) {
+      Alert.alert(t("something_wrong"), t("purchase_completion_forbidden"));
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const updatedList = readyForAnotherPurchase({
+        ...currentList,
+        items: [],
+        totalPrice: 0,
+      });
+      await updateListContent(updatedList);
+      setCurrentList(updatedList);
+      await logAnalyticsEvent("list_cleared");
+    } catch (error) {
+      await logHandledError("clear_list", error);
+      Alert.alert(t("something_wrong"), t("invalid_list"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClearList = () => {
+    Alert.alert(t("warning"), t("clear_list_warning"), [
+      { text: t("cancel") },
+      { text: t("confirm"), onPress: () => void clearListItems() },
+    ]);
+  };
+
+  const handleSaveBudget = async (raw: string) => {
+    if (!currentList?.id || !currentUser?.user.uid) {
+      Alert.alert(t("something_wrong"), t("invalid_list"));
+      return false;
+    }
+
+    if (!canEditBudget(currentList, currentUser.user.uid)) {
+      Alert.alert(t("something_wrong"), t("budget_edit_forbidden"));
+      return false;
+    }
+
+    const parsed = parseBudgetInput(raw);
+    if (!parsed.ok) {
+      const message =
+        parsed.reason === "empty"
+          ? t("budget_error_empty")
+          : parsed.reason === "negative"
+            ? t("budget_error_negative")
+            : parsed.reason === "too_large"
+              ? t("budget_error_too_large")
+              : t("budget_error_invalid");
+      Alert.alert(t("warning"), message);
+      return false;
+    }
+
+    try {
+      setLoading(true);
+      const updatedList = { ...currentList, budget: parsed.cents };
+      await updateListContent(updatedList);
+      setCurrentList(updatedList);
+      await logAnalyticsEvent("budget_saved");
+      return true;
+    } catch (error) {
+      await logHandledError("save_budget", error);
+      Alert.alert(t("something_wrong"), t("budget_save_failed"));
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeBudget = async () => {
+    if (!currentList?.id || !currentUser?.user.uid) return;
+    if (!canEditBudget(currentList, currentUser.user.uid)) {
+      Alert.alert(t("something_wrong"), t("budget_edit_forbidden"));
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await updateListContent({ ...currentList, budget: null });
+      const { budget: _budget, ...listWithoutBudget } = currentList;
+      setCurrentList(listWithoutBudget);
+      await logAnalyticsEvent("budget_removed");
+    } catch (error) {
+      await logHandledError("remove_budget", error);
+      Alert.alert(t("something_wrong"), t("budget_save_failed"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRemoveBudget = () => {
+    Alert.alert(t("warning"), t("budget_will_be_removed"), [
+      { text: t("cancel") },
+      { text: t("confirm"), onPress: () => void removeBudget() },
+    ]);
+  };
+
   const handleCheckItem = (isChecked: boolean, listItem: ListItemType) => {
     setCurrentItem({ ...listItem, checked: isChecked });
     void logAnalyticsEvent("item_checked", { checked: isChecked });
@@ -268,5 +457,13 @@ export const useListContentViewModel = () => {
     handleRemoveItemFromList,
     handleEditItem,
     handleCheckItem,
+    handleFinishList,
+    subscriber,
+    handleClearList,
+    handleSaveBudget,
+    handleRemoveBudget,
+    canEditCurrentBudget: currentList
+      ? canEditBudget(currentList, currentUser?.user.uid ?? "")
+      : false,
   };
 };

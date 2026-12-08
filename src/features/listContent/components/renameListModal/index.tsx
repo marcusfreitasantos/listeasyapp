@@ -6,11 +6,13 @@ import { useTranslation } from "react-i18next";
 type RenameListModalProps = {
   listName: string;
   handleSubmit: (newListName: string) => void;
+  onCancel: () => void;
 };
 
 export const RenameListModal = ({
   listName,
   handleSubmit,
+  onCancel,
 }: RenameListModalProps) => {
   const { t } = useTranslation();
 
@@ -33,6 +35,8 @@ export const RenameListModal = ({
         formFields={formFields}
         handleFormData={(formData: any) => handleSubmit(formData.listName)}
         submitBtnText={t("update")}
+        cancelBtnText={t("cancel")}
+        onCancel={onCancel}
       />
     </S.FormWrapper>
   );

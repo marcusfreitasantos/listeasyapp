@@ -8,6 +8,16 @@ import { useTheme } from "styled-components/native";
 import { GlobalSubscriptionContext } from "@/src/context/subscriptionContext";
 import { useInvitationsViewModel } from "@/src/features/invitation/viewModel/useInvitationsViewModel";
 import { getSubscriptionByUserId } from "@/src/services/firebase/subscriptions";
+import {
+  beginLaunchRedirect,
+  hasShownPremiumPromo,
+  markPremiumPromoShown,
+  releaseLaunchRedirect,
+} from "@/src/features/subscriptions/model/premiumPromoSession";
+import {
+  resolveLaunchDestination,
+  SubscriptionCheck,
+} from "@/src/features/subscriptions/model/resolveLaunchDestination";
 import { GlobalProductsContext } from "@/src/context/productsContext";
 import { useIAP } from "expo-iap";
 import { mapStoreSubscriptions } from "@/src/features/subscriptions/model/mapStoreSubscriptions";
@@ -27,16 +37,6 @@ const SignIn = () => {
 
   const { connected, fetchProducts, subscriptions } = useIAP();
 
-  const fetchCurrentUserSubscriptions = async () => {
-    if (!currentUser?.user.uid) return;
-
-    try {
-      return await getSubscriptionByUserId(currentUser?.user.uid);
-    } catch (err) {
-      await logHandledError("fetch_current_subscription", err);
-      console.log(err);
-    }
-  };
   const handleAuthStateChanged = async (user: any) => {
     if (user) {
       setCurrentUser({
@@ -47,16 +47,50 @@ const SignIn = () => {
   };
 
   const handleUserRedirect = async () => {
-    const invites = await fetchInvitesReceivedByCurrentUser(
-      currentUser?.user.email ?? "",
-    );
-    const subscriptions = await fetchCurrentUserSubscriptions();
+    const userId = currentUser?.user.uid ?? "";
+    if (!beginLaunchRedirect(userId)) return;
 
-    if (subscriptions?.length) setCurrentSubscription(subscriptions[0]);
+    try {
+      const invites = await fetchInvitesReceivedByCurrentUser(
+        currentUser?.user.email ?? "",
+      );
+      let subscriptionStatus: SubscriptionCheck = "unknown";
 
-    if (invites?.length) {
-      router.replace("/invitations");
-    } else {
+      try {
+        const savedSubscriptions = await getSubscriptionByUserId(userId);
+        if (savedSubscriptions?.length) {
+          setCurrentSubscription(savedSubscriptions[0]);
+          subscriptionStatus =
+            savedSubscriptions[0].status === "active" ? "active" : "inactive";
+        } else {
+          subscriptionStatus = "inactive";
+        }
+      } catch (error) {
+        await logHandledError("fetch_current_subscription", error);
+        subscriptionStatus = "unknown";
+      }
+
+      const destination = resolveLaunchDestination({
+        subscriptionStatus,
+        hasPendingInvites: Boolean(invites?.length),
+        promoAlreadyShown: hasShownPremiumPromo(),
+      });
+
+      if (destination.type === "promo") {
+        markPremiumPromoShown();
+        router.replace({
+          pathname: "/premium-promo",
+          params: { next: destination.next },
+        } as never);
+        return;
+      }
+
+      router.replace(
+        destination.type === "invitations" ? "/invitations" : "/lists",
+      );
+    } catch (error) {
+      releaseLaunchRedirect();
+      await logHandledError("launch_redirect", error);
       router.replace("/lists");
     }
   };

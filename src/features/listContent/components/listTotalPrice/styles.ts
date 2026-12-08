@@ -15,3 +15,11 @@ export const ListTotalPriceText = styled.Text`
   font-size: ${({ theme }) => theme.defaultSizes.medium};
   font-weight: bold;
 `;
+
+export const RemainingText = styled.Text<{ over: boolean }>`
+  color: ${({ theme, over }) =>
+    over ? theme.overBudgetColor : theme.textColor};
+  font-family: ${({ theme }) => theme.defaultFontFamily};
+  font-size: ${({ theme }) => theme.defaultSizes.small};
+  font-weight: regular;
+`;

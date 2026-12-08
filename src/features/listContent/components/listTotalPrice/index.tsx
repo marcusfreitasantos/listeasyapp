@@ -6,12 +6,14 @@ type ListTotalPriceProps = {
   totalPrice: number;
   totalItems: number;
   currency: string;
+  remaining?: number | null;
 };
 
 export const ListTotalPrice = ({
   totalPrice,
   totalItems,
   currency,
+  remaining,
 }: ListTotalPriceProps) => {
   const { t } = useTranslation();
 
@@ -25,6 +27,13 @@ export const ListTotalPrice = ({
       <S.ListTotalPriceText>
         Total: {formatPriceWithCurrency(totalPrice, currency)}
       </S.ListTotalPriceText>
+      {typeof remaining === "number" && (
+        <S.RemainingText over={remaining < 0}>
+          {t("budget_remaining", {
+            amount: formatPriceWithCurrency(remaining, currency),
+          })}
+        </S.RemainingText>
+      )}
     </S.ListTotalPriceWrapper>
   );
 };
