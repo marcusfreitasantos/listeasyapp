@@ -84,6 +84,7 @@
   "private": true,
   "overrides": {
     "@grpc/grpc-js": "1.14.7",
+    "babel-plugin-istanbul": "8.0.2",
     "brace-expansion@1": "1.1.22",
     "brace-expansion@5": "5.1.4",
     "compression": "1.8.2",
