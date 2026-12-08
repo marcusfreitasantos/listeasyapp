@@ -85,15 +85,19 @@
   },
   "private": true,
   "overrides": {
+    "@grpc/grpc-js": "1.14.7",
     "brace-expansion@1": "1.1.22",
     "brace-expansion@5": "5.1.4",
     "compression": "1.8.2",
     "decode-uri-component": "0.5.1",
     "follow-redirects": "1.16.3",
-    "glob@13": "13.0.7",
+    "glob@7": "file:shims/glob-14.0.8.tgz",
+    "glob@13": "14.0.8",
+    "minimatch@10": "11.0.11",
     "shell-quote": "1.12.0",
     "ws@7": "7.5.14",
-    "ws@8": "8.23.1"
+    "ws@8": "8.23.1",
+    "zod": "4.6.7"
   },
   "jest": {
     "preset": "jest-expo",
