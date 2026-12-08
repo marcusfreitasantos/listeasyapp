@@ -14,7 +14,7 @@ const deviceLanguage = getLocales()[0].languageCode ?? "en";
 
 i18next.use(initReactI18next).init({
   lng: deviceLanguage,
-  debug: true,
+  debug: __DEV__,
   resources,
 });
 
