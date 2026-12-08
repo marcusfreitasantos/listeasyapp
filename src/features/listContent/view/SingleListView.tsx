@@ -18,6 +18,7 @@ import { useState } from "react";
 import { Button } from "@/src/components/button";
 import { calculateBudgetProgress } from "@/src/features/listsManager/model/budget";
 import { isListCompleted } from "@/src/features/listsManager/model/isListCompleted";
+import { shouldShowFinishList } from "../model/shouldShowFinishList";
 import { sumItemQuantities } from "@/src/features/listsManager/model/sumItemQuantities";
 import { ListActionsMenu } from "../components/listSideMenu";
 
@@ -47,6 +48,7 @@ export const SingleListView = () => {
     handleRemoveItemFromList,
     handleCheckItem,
     handleFinishList,
+    subscriber,
     handleClearList,
     handleSaveBudget,
     handleRemoveBudget,
@@ -159,8 +161,12 @@ export const SingleListView = () => {
             />
           )}
 
-          {currentList.items.length > 0 &&
-            !isListCompleted(currentList.items) && (
+          {shouldShowFinishList({
+            hasItems: currentList.items.length > 0,
+            allItemsChecked: isListCompleted(currentList.items),
+            subscriber,
+            purchaseSnapshotId: currentList.purchaseSnapshotId,
+          }) && (
             <S.PurchaseActions>
               <Button
                 btnText={t("finish_list")}

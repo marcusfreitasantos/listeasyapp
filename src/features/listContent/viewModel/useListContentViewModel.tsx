@@ -2,7 +2,7 @@ import { useState, useContext, useEffect, useRef } from "react";
 import { GlobalListContext } from "@/src/context/listContext";
 import { GlobalUserContext } from "@/src/context/userContext";
 import { updateListContent } from "@/src/services/firebase/lists";
-import { ListItemType } from "../../listsManager/model/list";
+import { ListEntityType, ListItemType } from "../../listsManager/model/list";
 import { calculateCurrentListTotal } from "@/src/utils/calculateCurrentListTotal";
 import { useInterstitialAd, TestIds } from "react-native-google-mobile-ads";
 import { useIsFocused } from "@react-navigation/native";
@@ -25,6 +25,9 @@ import {
   canEditBudget,
   parseBudgetInput,
 } from "@/src/features/listsManager/model/budget";
+
+const readyForAnotherPurchase = (list: ListEntityType): ListEntityType =>
+  list.purchaseSnapshotId ? { ...list, purchaseSnapshotId: null } : list;
 
 export const useListContentViewModel = () => {
   const { logAnalyticsEvent, logHandledError } = useObservabilityViewModel();
@@ -68,11 +71,11 @@ export const useListContentViewModel = () => {
 
       const updatedItems = [...currentList.items, listItems];
 
-      const updatedList = {
+      const updatedList = readyForAnotherPurchase({
         ...currentList,
         totalPrice: calculateCurrentListTotal(updatedItems),
         items: updatedItems,
-      };
+      });
 
       await updateListContent(updatedList);
       setCurrentList(updatedList);
@@ -117,11 +120,11 @@ export const useListContentViewModel = () => {
         item.id === updatedItem.id ? updatedItem : item,
       );
 
-      const updatedList = {
+      const updatedList = readyForAnotherPurchase({
         ...currentList,
         totalPrice: calculateCurrentListTotal(updatedItems),
         items: updatedItems,
-      };
+      });
 
       await updateListContent(updatedList);
       setCurrentList(updatedList);
@@ -144,11 +147,11 @@ export const useListContentViewModel = () => {
         (item) => item.id !== itemToRemoveId,
       );
 
-      const updatedList = {
+      const updatedList = readyForAnotherPurchase({
         ...currentList,
         totalPrice: calculateCurrentListTotal(itemsUpdated),
         items: itemsUpdated,
-      };
+      });
 
       await updateListContent(updatedList);
       setCurrentList(updatedList);
@@ -273,6 +276,12 @@ export const useListContentViewModel = () => {
               completedOn: new Date(),
             }),
           );
+          const recordedList = {
+            ...updatedList,
+            purchaseSnapshotId: purchaseId,
+          };
+          await updateListContent(recordedList);
+          setCurrentList(recordedList);
           pendingPurchaseId.current = completionIdAfterAttempt(true, purchaseId);
         } catch (error) {
           pendingPurchaseId.current = completionIdAfterAttempt(
@@ -280,6 +289,7 @@ export const useListContentViewModel = () => {
             purchaseId,
           );
           await logHandledError("complete_purchase", error);
+          Alert.alert(t("something_wrong"), t("purchase_completion_failed"));
         }
       }
     } catch (error) {
@@ -299,11 +309,11 @@ export const useListContentViewModel = () => {
 
     try {
       setLoading(true);
-      const updatedList = {
+      const updatedList = readyForAnotherPurchase({
         ...currentList,
         items: [],
         totalPrice: 0,
-      };
+      });
       await updateListContent(updatedList);
       setCurrentList(updatedList);
       await logAnalyticsEvent("list_cleared");
@@ -448,6 +458,7 @@ export const useListContentViewModel = () => {
     handleEditItem,
     handleCheckItem,
     handleFinishList,
+    subscriber,
     handleClearList,
     handleSaveBudget,
     handleRemoveBudget,

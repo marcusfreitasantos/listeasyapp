@@ -107,9 +107,11 @@ describe("list budget", () => {
       authorId: "author",
       budget: 5000,
       colaboratorsIds: ["collab"],
+      purchaseSnapshotId: "purchase-1",
     });
 
     expect(duplicated.id).toBeUndefined();
+    expect(duplicated.purchaseSnapshotId).toBeUndefined();
     expect(duplicated.title).toBe("Mercado_2");
     expect(duplicated.budget).toBe(5000);
     expect(duplicated.colaboratorsIds).toEqual(["collab"]);

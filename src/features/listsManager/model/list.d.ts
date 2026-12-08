@@ -17,6 +17,7 @@ export type ListEntityType = {
   totalPrice: number;
   items: ListItemType[];
   budget?: number | null;
+  purchaseSnapshotId?: string | null;
   authorId: string;
   colaborators?: InvitedUserEntity[];
   colaboratorsIds?: string[];

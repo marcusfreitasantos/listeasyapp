@@ -1,7 +1,11 @@
 import { ListEntityType } from "./list";
 
 export const buildDuplicatedList = (listData: ListEntityType): ListEntityType => {
-  const { id: _originalId, ...listWithoutId } = listData;
+  const {
+    id: _originalId,
+    purchaseSnapshotId: _purchaseSnapshotId,
+    ...listWithoutId
+  } = listData;
   const duplicatedListTitle = listData.title.includes("_")
     ? listData.title.split("_")
     : [listData.title, "1"];
