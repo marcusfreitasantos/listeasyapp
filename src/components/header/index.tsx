@@ -2,7 +2,7 @@ import { useContext, useRef, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import * as S from "./styles";
 import { useNavigation } from "expo-router";
-import { DrawerActions } from "@react-navigation/native";
+import { DrawerActions } from "expo-router/react-navigation";
 import { GlobalListContext } from "@/src/context/listContext";
 import { GlobalUserContext } from "@/src/context/userContext";
 import { GlobalSubscriptionContext } from "@/src/context/subscriptionContext";

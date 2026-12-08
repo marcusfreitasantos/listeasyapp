@@ -165,6 +165,7 @@ const config: ExpoConfig = {
       },
     ],
     "expo-notifications",
+    "expo-status-bar",
     "expo-iap",
   ],
   experiments: {
