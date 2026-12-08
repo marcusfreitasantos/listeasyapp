@@ -1,11 +1,7 @@
 import axios from "axios";
-import { Platform } from "react-native";
 import Constants from "expo-constants";
 
 const listEasyApiKey = Constants.expoConfig?.extra?.listEasyApiKey ?? null;
-
-const devBaseUrl =
-  Platform.OS === "android" ? "http://10.0.2.2:5001" : "http://127.0.0.1:5001";
 
 const validatePurchaseUrlGooglePlay =
   "https://validatepurchasetokenfromgoogleplay-ttyxjwblsa-uc.a.run.app";
@@ -27,8 +23,8 @@ export const validatePurchaseTokenFromGooglePlay = async (
     );
 
     return validPurchase.data;
-  } catch (error) {
-    throw new Error(`Error validating purchase token: ${error}`);
+  } catch {
+    throw new Error("unknown_error");
   }
 };
 
@@ -79,6 +75,6 @@ export const validatePurchaseFromAppStore = async ({
     if (axios.isAxiosError(error) && error.response?.data) {
       return error.response.data as AppStoreValidationResult;
     }
-    throw new Error(`Error validating transaction id: ${error}`);
+    throw new Error("unknown_error");
   }
 };

@@ -1,9 +1,5 @@
 import axios from "axios";
 import Constants from "expo-constants";
-import { Platform } from "react-native";
-
-const devBaseUrl =
-  Platform.OS === "android" ? "http://10.0.2.2:5001" : "http://127.0.0.1:5001";
 
 const listEasyApiKey = Constants.expoConfig?.extra?.listEasyApiKey ?? null;
 
@@ -30,12 +26,12 @@ export const getUserByEmail = async (email: string) => {
 };
 
 export const deleteUserData = async (userId: string, purchaseToken: string) => {
+  if (!listEasyApiKey) {
+    throw new Error("No API key found");
+  }
+
   try {
     const deleteUserDataUrl = "https://deleteuserdata-ttyxjwblsa-uc.a.run.app";
-
-    if (!listEasyApiKey) {
-      throw new Error("No API key found");
-    }
 
     const response = await axios.post(
       deleteUserDataUrl,
@@ -51,7 +47,7 @@ export const deleteUserData = async (userId: string, purchaseToken: string) => {
     );
 
     return response;
-  } catch (error) {
-    throw new Error(`Error deleting user data: ${error}`);
+  } catch {
+    throw new Error("unknown_error");
   }
 };
