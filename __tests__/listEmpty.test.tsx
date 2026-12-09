@@ -5,8 +5,8 @@ import { darkTheme } from "@/src/global/theme";
 import { ListEmpty } from "@/src/components/listEmpty";
 
 describe("ListEmpty", () => {
-  it("renders title and optional text", () => {
-    const { getByText } = render(
+  it("renders title and optional text", async () => {
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <ListEmpty title="No items" text="Add something to get started" />
       </ThemeProvider>,
@@ -16,8 +16,8 @@ describe("ListEmpty", () => {
     expect(getByText("Add something to get started")).toBeTruthy();
   });
 
-  it("renders only title when text is not provided", () => {
-    const { queryByText } = render(
+  it("renders only title when text is not provided", async () => {
+    const { queryByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <ListEmpty title="No items" />
       </ThemeProvider>,

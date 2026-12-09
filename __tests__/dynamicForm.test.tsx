@@ -1,5 +1,5 @@
 import React from "react";
-import { render, fireEvent, waitFor } from "@testing-library/react-native";
+import { render, fireEvent, waitFor, act } from "@testing-library/react-native";
 import { ThemeProvider } from "styled-components/native";
 import { darkTheme } from "@/src/global/theme";
 import { DynamicForm, DynamicFormFiedls } from "@/src/components/dynamicForm";
@@ -20,6 +20,11 @@ jest.mock("@expo/vector-icons/Feather", () => {
 });
 
 describe("DynamicForm", () => {
+  afterEach(async () => {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  });
   const baseFields: DynamicFormFiedls[] = [
     {
       fieldName: "name",
@@ -29,8 +34,8 @@ describe("DynamicForm", () => {
     },
   ];
 
-  it("renders the form title and submit button", () => {
-    const { getByText } = render(
+  it("renders the form title and submit button", async () => {
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <DynamicForm
           formTitle="My Form"
@@ -48,7 +53,7 @@ describe("DynamicForm", () => {
   it("shows validation error when required field is empty", async () => {
     const handleFormData = jest.fn();
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <DynamicForm
           submitBtnText="Submit"
@@ -58,7 +63,9 @@ describe("DynamicForm", () => {
       </ThemeProvider>,
     );
 
-    fireEvent.press(getByText("Submit"));
+    await act(async () => {
+      fireEvent.press(getByText("Submit"));
+    });
 
     await waitFor(() => {
       expect(getByText("required_field")).toBeTruthy();
@@ -69,7 +76,7 @@ describe("DynamicForm", () => {
   it("submits values when form is valid", async () => {
     const handleFormData = jest.fn();
 
-    const { getByPlaceholderText, getByText } = render(
+    const { getByPlaceholderText, getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <DynamicForm
           submitBtnText="Submit"
@@ -79,8 +86,10 @@ describe("DynamicForm", () => {
       </ThemeProvider>,
     );
 
-    fireEvent.changeText(getByPlaceholderText("Name"), "John Doe");
-    fireEvent.press(getByText("Submit"));
+    await act(async () => {
+      fireEvent.changeText(getByPlaceholderText("Name"), "John Doe");
+      fireEvent.press(getByText("Submit"));
+    });
 
     await waitFor(() => {
       expect(handleFormData).toHaveBeenCalledWith({ name: "John Doe" });
@@ -98,7 +107,7 @@ describe("DynamicForm", () => {
       },
     ];
 
-    const { getByPlaceholderText } = render(
+    const { findByPlaceholderText } = await render(
       <ThemeProvider theme={darkTheme}>
         <DynamicForm
           submitBtnText="Submit"
@@ -108,10 +117,12 @@ describe("DynamicForm", () => {
       </ThemeProvider>,
     );
 
-    const input = getByPlaceholderText("Price");
+    const input = await findByPlaceholderText("Price");
 
-    fireEvent.changeText(input, "a1,2..3");
+    await act(async () => {
+      fireEvent.changeText(input, "a1,2..3");
+    });
 
-    expect(input.props.value).toBe("12.3");
+    expect((await findByPlaceholderText("Price")).props.value).toBe("12.3");
   });
 });

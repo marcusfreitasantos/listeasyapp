@@ -5,6 +5,10 @@ jest.mock("expo-network", () => ({
   getNetworkStateAsync: jest.fn(),
 }));
 jest.mock("react-native", () => ({
+  Platform: jest.requireActual("react-native/Libraries/Utilities/Platform").default,
+  TurboModuleRegistry: jest.requireActual(
+    "react-native/Libraries/TurboModule/TurboModuleRegistry",
+  ),
   Alert: {
     alert: jest.fn(),
   },

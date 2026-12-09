@@ -57,10 +57,10 @@ describe("ProductCard legal links", () => {
     openURL.mockClear();
   });
 
-  it("opens the Apple EULA and the privacy policy from the subscription offer", () => {
+  it("opens the Apple EULA and the privacy policy from the subscription offer", async () => {
     Platform.OS = "ios";
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <ProductCard productData={product} handleSubscription={jest.fn()} />
       </ThemeProvider>,

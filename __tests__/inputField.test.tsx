@@ -1,21 +1,21 @@
 import React from "react";
-import { render, fireEvent } from "@testing-library/react-native";
+import { render, fireEvent, waitFor } from "@testing-library/react-native";
 import { ThemeProvider } from "styled-components/native";
 import { darkTheme } from "@/src/global/theme";
 import { InputField } from "@/src/components/inputField";
 
 jest.mock("@expo/vector-icons/Feather", () => {
   const React = require("react");
-  const { View } = require("react-native");
+  const { Pressable } = require("react-native");
 
   return ({ name, testID, onPress }: any) => (
-    <View testID={testID ?? name} onTouchEnd={onPress} />
+    <Pressable testID={testID ?? name} onPress={onPress} />
   );
 });
 
 describe("InputField", () => {
-  it("shows the placeholder and icon", () => {
-    const { getByPlaceholderText, getByTestId } = render(
+  it("shows the placeholder and icon", async () => {
+    const { getByPlaceholderText, getByTestId } = await render(
       <ThemeProvider theme={darkTheme}>
         <InputField
           iconName="user"
@@ -30,8 +30,8 @@ describe("InputField", () => {
     expect(getByTestId("user")).toBeTruthy();
   });
 
-  it("toggles secure text entry when eye icon is pressed", () => {
-    const { getByTestId, queryByTestId } = render(
+  it("toggles secure text entry when eye icon is pressed", async () => {
+    const { getByTestId, queryByTestId } = await render(
       <ThemeProvider theme={darkTheme}>
         <InputField
           iconName="lock"
@@ -47,7 +47,9 @@ describe("InputField", () => {
 
     fireEvent.press(getByTestId("eye"));
 
-    expect(queryByTestId("eye")).toBeNull();
-    expect(getByTestId("eye-off")).toBeTruthy();
+    await waitFor(() => {
+      expect(queryByTestId("eye")).toBeNull();
+      expect(getByTestId("eye-off")).toBeTruthy();
+    });
   });
 });

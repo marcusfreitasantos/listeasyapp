@@ -1,5 +1,5 @@
 import React from "react";
-import { render, fireEvent } from "@testing-library/react-native";
+import { render, fireEvent, act } from "@testing-library/react-native";
 import { ThemeProvider } from "styled-components/native";
 import { darkTheme } from "@/src/global/theme";
 import { PremiumPromoView } from "@/src/features/subscriptions/view/PremiumPromoView";
@@ -59,8 +59,14 @@ describe("PremiumPromoView", () => {
     mockNext = "/lists";
   });
 
-  it("shows the offer and opens the existing plans flow", () => {
-    const { getByText } = renderPromo({});
+  afterEach(async () => {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  });
+
+  it("shows the offer and opens the existing plans flow", async () => {
+    const { getByText } = await renderPromo({});
 
     expect(getByText("premium_promo_title")).toBeTruthy();
     expect(getByText("premium_promo_benefit_ads")).toBeTruthy();
@@ -71,19 +77,21 @@ describe("PremiumPromoView", () => {
     expect(mockPush).toHaveBeenCalledWith("/subscriptions");
   });
 
-  it("sends an anonymous user to signup", () => {
-    const { getByText } = renderPromo({ anonymous: true });
+  it("sends an anonymous user to signup", async () => {
+    const { getByText } = await renderPromo({ anonymous: true });
     fireEvent.press(getByText("premium_promo_cta"));
     expect(mockPush).toHaveBeenCalledWith("/signup");
   });
 
-  it("continues to lists or invitations without waiting for a network call", () => {
-    const { getByText, rerender } = renderPromo({});
-    fireEvent.press(getByText("premium_promo_skip"));
+  it("continues to lists or invitations without waiting for a network call", async () => {
+    const { getByText, rerender } = await renderPromo({});
+    await act(async () => {
+      fireEvent.press(getByText("premium_promo_skip"));
+    });
     expect(mockReplace).toHaveBeenCalledWith("/lists");
 
     mockNext = "/invitations";
-    rerender(
+    await rerender(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{
@@ -103,12 +111,15 @@ describe("PremiumPromoView", () => {
       </ThemeProvider>,
     );
 
-    fireEvent.press(getByText("premium_promo_skip"));
+    await act(async () => {
+      fireEvent.press(getByText("premium_promo_skip"));
+    });
     expect(mockReplace).toHaveBeenCalledWith("/invitations");
   });
 
-  it("does not offer the purchase to an active subscriber", () => {
-    const { queryByText } = renderPromo({ status: "active" });
+  it("does not offer the purchase to an active subscriber", async () => {
+    const { queryByText } = await renderPromo({ status: "active" });
+    await act(async () => {});
     expect(queryByText("premium_promo_cta")).toBeNull();
     expect(mockReplace).toHaveBeenCalledWith("/lists");
   });

@@ -5,8 +5,8 @@ import { darkTheme } from "@/src/global/theme";
 import { LoadingSpinner } from "@/src/components/loadingSpinner";
 
 describe("LoadingSpinner", () => {
-  it("renders ActivityIndicator with theme primary color", () => {
-    const { toJSON } = render(
+  it("renders ActivityIndicator with theme primary color", async () => {
+    const { toJSON } = await render(
       <ThemeProvider theme={darkTheme}>
         <LoadingSpinner />
       </ThemeProvider>,

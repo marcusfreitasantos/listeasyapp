@@ -34,9 +34,6 @@ google-services.plist
 # Firebase config file
 firebase.config.ts
 
-# Google ADMOB app-ads.txt
-app-ads.txt
-
 # Native builds
 /ios
 /android
@@ -44,3 +41,4 @@ app-ads.txt
 *.apk
 *.aab
 *.ipa
+*.tar*

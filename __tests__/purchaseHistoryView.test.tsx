@@ -1,5 +1,6 @@
 import React from "react";
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ThemeProvider } from "styled-components/native";
 import { darkTheme } from "@/src/global/theme";
 import { PurchaseHistoryView } from "@/src/features/purchases/view/PurchaseHistoryView";
@@ -54,6 +55,7 @@ const renderHistory = ({
   anonymous?: boolean;
 }) =>
   render(
+    <GestureHandlerRootView>
     <ThemeProvider theme={darkTheme}>
       <GlobalUserContext.Provider
         value={{
@@ -84,7 +86,8 @@ const renderHistory = ({
           </GlobalProductsContext.Provider>
         </GlobalSubscriptionContext.Provider>
       </GlobalUserContext.Provider>
-    </ThemeProvider>,
+    </ThemeProvider>
+    </GestureHandlerRootView>,
   );
 
 describe("PurchaseHistoryView", () => {
@@ -93,8 +96,8 @@ describe("PurchaseHistoryView", () => {
     mockGetPurchases.mockReset();
   });
 
-  it("explains the benefit and opens the existing plans flow without premium", () => {
-    const { getByText } = renderHistory({});
+  it("explains the benefit and opens the existing plans flow without premium", async () => {
+    const { getByText } = await renderHistory({});
 
     expect(getByText("purchase_history_locked_title")).toBeTruthy();
     fireEvent.press(getByText("see_essencial_plan"));
@@ -102,15 +105,15 @@ describe("PurchaseHistoryView", () => {
     expect(mockGetPurchases).not.toHaveBeenCalled();
   });
 
-  it("sends an anonymous user to signup", () => {
-    const { getByText } = renderHistory({ anonymous: true });
+  it("sends an anonymous user to signup", async () => {
+    const { getByText } = await renderHistory({ anonymous: true });
     fireEvent.press(getByText("see_essencial_plan"));
     expect(mockPush).toHaveBeenCalledWith("/signup");
   });
 
   it("shows an empty history for a subscriber", async () => {
     mockGetPurchases.mockResolvedValue([]);
-    const { findByText, findAllByText, queryByText } = renderHistory({
+    const { findByText, findAllByText, queryByText } = await renderHistory({
       status: "active",
     });
     expect(await findByText("no_purchases_found")).toBeTruthy();
@@ -152,7 +155,7 @@ describe("PurchaseHistoryView", () => {
       },
     ]);
 
-    const { findByText, getByText, getByTestId, queryByText } = renderHistory({
+    const { findByText, getByText, getByTestId, queryByText } = await renderHistory({
       status: "active",
     });
 
@@ -175,7 +178,7 @@ describe("PurchaseHistoryView", () => {
 
   it("shows a retry state when the history cannot be loaded", async () => {
     mockGetPurchases.mockRejectedValue(new Error("offline"));
-    const { findByText } = renderHistory({ status: "active" });
+    const { findByText } = await renderHistory({ status: "active" });
     expect(await findByText("purchase_history_error")).toBeTruthy();
   });
 });

@@ -13,8 +13,8 @@ jest.mock("@/src/features/auth/view/ResetPasswordView", () => {
 });
 
 describe("ResetPassword screen", () => {
-  it("renders ResetPasswordView correctly", () => {
-    const { getByText } = render(<ResetPassword />);
+  it("renders ResetPasswordView correctly", async () => {
+    const { getByText } = await render(<ResetPassword />);
 
     expect(getByText("MockResetPasswordView")).toBeTruthy();
   });

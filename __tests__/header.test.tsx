@@ -61,8 +61,8 @@ describe("Header", () => {
     setCurrentSubscription: jest.fn(),
   } as any;
 
-  it("renders user info and list counter", () => {
-    const { getByText } = render(
+  it("renders user info and list counter", async () => {
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser: defaultUser, setCurrentUser: jest.fn() }}
@@ -82,8 +82,8 @@ describe("Header", () => {
     expect(getByText("3")).toBeTruthy();
   });
 
-  it("opens the drawer when the user avatar is pressed", () => {
-    const { getByText } = render(
+  it("opens the drawer when the user avatar is pressed", async () => {
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser: defaultUser, setCurrentUser: jest.fn() }}
@@ -104,10 +104,10 @@ describe("Header", () => {
     expect(__dispatchMock).toHaveBeenCalledWith({ type: "OPEN_DRAWER" });
   });
 
-  it("does not render the banner ad when subscription is active", () => {
+  it("does not render the banner ad when subscription is active", async () => {
     const activeSubscription = { status: "active" } as any;
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <GlobalUserContext.Provider
           value={{ currentUser: defaultUser, setCurrentUser: jest.fn() }}
