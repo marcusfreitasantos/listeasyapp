@@ -1,5 +1,5 @@
 import { createContext, useState, ReactNode, FC } from "react";
-import { FirebaseAuthTypes } from "@react-native-firebase/auth";
+import type { User } from "@react-native-firebase/auth";
 import { UserContextType } from "../features/auth/model/user";
 
 export const GlobalUserContext = createContext<UserContextType>({
@@ -9,7 +9,7 @@ export const GlobalUserContext = createContext<UserContextType>({
 
 const UserContextProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] =
-    useState<FirebaseAuthTypes.UserCredential | null>(null);
+    useState<{ user: User } | null>(null);
 
   return (
     <GlobalUserContext.Provider value={{ currentUser, setCurrentUser }}>

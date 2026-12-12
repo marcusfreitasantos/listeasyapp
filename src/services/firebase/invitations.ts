@@ -9,7 +9,6 @@ import {
   doc,
   updateDoc,
   deleteDoc,
-  FirebaseFirestoreTypes,
   serverTimestamp,
   addDoc,
 } from "@react-native-firebase/firestore";
@@ -42,7 +41,7 @@ export const getInvitesByUserEmail = async (
     const querySnapshot = await getDocs(queryCommand);
 
     return querySnapshot.docs.map(
-      (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot<InviteEntity>) =>
+      (doc) =>
         ({
           id: doc.id,
           ...doc.data(),
@@ -66,7 +65,7 @@ export const getInvitesSentByCurrentUser = async (
     const querySnapshot = await getDocs(queryCommand);
 
     return querySnapshot.docs.map(
-      (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot<InviteEntity>) =>
+      (doc) =>
         ({
           id: doc.id,
           ...doc.data(),

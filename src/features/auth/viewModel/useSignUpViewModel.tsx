@@ -5,7 +5,7 @@ import {
 } from "@/src/services/firebase/auth";
 import { Alert } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { FirebaseAuthTypes } from "@react-native-firebase/auth";
+import type { User } from "@react-native-firebase/auth";
 import { useTranslation } from "react-i18next";
 import { useObservabilityViewModel } from "@/src/features/observability/viewModel/useObservabilityViewModel";
 
@@ -23,7 +23,7 @@ export const useSignUpViewModel = () => {
     setLoading(true);
 
     try {
-      let registeredUser: FirebaseAuthTypes.UserCredential["user"] | null;
+      let registeredUser: User | null;
 
       if (isAnonymous) {
         registeredUser = await convertAnonymousUser(

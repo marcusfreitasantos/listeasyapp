@@ -1,8 +1,8 @@
-import { FirebaseAuthTypes } from "@react-native-firebase/auth";
+import type { User } from "@react-native-firebase/auth";
 
 type UserContextType = {
-  currentUser: FirebaseAuthTypes.UserCredential | null;
-  setCurrentUser: (user: FirebaseAuthTypes.UserCredential | null) => void;
+  currentUser: { user: User } | null;
+  setCurrentUser: (user: { user: User } | null) => void;
 };
 
 export { UserContextType };

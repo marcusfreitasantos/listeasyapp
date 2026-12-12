@@ -9,7 +9,11 @@ import {
   log,
   recordError,
 } from "@react-native-firebase/crashlytics";
-import { getPerformance } from "@react-native-firebase/perf";
+import {
+  getPerformance,
+  trace as createTrace,
+  type PerformanceTrace,
+} from "@react-native-firebase/perf";
 import { getApp } from "@react-native-firebase/app";
 
 type AnalyticsValue = string | number | boolean;
@@ -28,16 +32,14 @@ export const useObservabilityViewModel = () => {
     operation: () => Promise<T>,
     attributes: PerformanceAttributes = {},
   ): Promise<T> => {
-    let trace: Awaited<
-      ReturnType<typeof performanceInstance.startTrace>
-    > | null = null;
+    let activeTrace: PerformanceTrace | null = null;
 
     try {
-      trace = await performanceInstance.startTrace(name);
+      activeTrace = createTrace(performanceInstance, name);
       Object.entries(attributes).forEach(([key, value]) => {
-        trace?.putAttribute(key, value);
+        activeTrace?.putAttribute(key, value);
       });
-      await trace?.start();
+      activeTrace.start();
     } catch (error) {
       if (__DEV__)
         console.warn(`Performance trace start failed: ${name}`, error);
@@ -47,7 +49,7 @@ export const useObservabilityViewModel = () => {
       return await operation();
     } finally {
       try {
-        await trace?.stop();
+        activeTrace?.stop();
       } catch (error) {
         if (__DEV__)
           console.warn(`Performance trace stop failed: ${name}`, error);

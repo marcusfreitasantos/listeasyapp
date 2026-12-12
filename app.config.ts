@@ -123,14 +123,14 @@ const config: ExpoConfig = {
       },
     ],
     "@react-native-firebase/app",
+    "@react-native-firebase/analytics",
     "@react-native-firebase/crashlytics",
     "@react-native-firebase/perf",
     [
       "expo-build-properties",
       {
         ios: {
-          useFrameworks: "static",
-          forceStaticLinking: ["RNFBApp"],
+          useFrameworks: "dynamic",
         },
       },
     ],

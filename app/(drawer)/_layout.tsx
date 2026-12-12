@@ -68,7 +68,15 @@ export default function Layout() {
             items={drawerItems.filter((item) => item.showItem)}
           />
         )}
-      />
+      >
+        <Drawer.Screen name="profile" />
+        <Drawer.Screen name="invitations" />
+        <Drawer.Screen name="sharedLists" />
+        <Drawer.Screen name="lists/index" />
+        <Drawer.Screen name="subscriptions" />
+        <Drawer.Screen name="purchaseHistory" />
+        <Drawer.Screen name="lists/[id]" />
+      </Drawer>
     </GestureHandlerRootView>
   );
 }

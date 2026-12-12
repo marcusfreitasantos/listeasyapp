@@ -7,6 +7,7 @@ import {
   serverTimestamp,
   setDoc,
   where,
+  type QueryDocumentSnapshot,
 } from "@react-native-firebase/firestore";
 import {
   canReadPurchase,
@@ -22,10 +23,10 @@ const definedFields = (data: Record<string, unknown>) =>
   );
 
 const mapPurchaseDocs = (
-  docs: { id: string; data: () => PurchaseSnapshot }[],
+  docs: QueryDocumentSnapshot[],
 ): PurchaseSnapshot[] =>
   docs.map((purchaseDoc) => {
-    const data = purchaseDoc.data();
+    const data = purchaseDoc.data() as PurchaseSnapshot;
     return {
       ...data,
       id: purchaseDoc.id,
