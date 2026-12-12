@@ -23,13 +23,13 @@ jest.mock("@/src/components/logo/darkModeLogo", () => {
 });
 
 describe("Logo", () => {
-  it("renders the light logo when color is light", () => {
-    const { getByText } = render(<Logo color="light" />);
+  it("renders the light logo when color is light", async () => {
+    const { getByText } = await render(<Logo color="light" />);
     expect(getByText("light")).toBeTruthy();
   });
 
-  it("renders the dark logo when color is dark", () => {
-    const { getByText } = render(<Logo color="dark" />);
+  it("renders the dark logo when color is dark", async () => {
+    const { getByText } = await render(<Logo color="dark" />);
     expect(getByText("dark")).toBeTruthy();
   });
 });

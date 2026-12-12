@@ -137,7 +137,9 @@ export const DynamicForm = ({
       <S.MainContentRow>
         <S.FormButtonSlot>
           <Button
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => {
+              void handleSubmit(onSubmit)();
+            }}
             btnText={submitBtnText}
             style={{ width: "100%" }}
           />

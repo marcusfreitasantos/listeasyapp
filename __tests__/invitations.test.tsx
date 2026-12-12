@@ -13,8 +13,8 @@ jest.mock("@/src/features/invitation/view/InvitationsView", () => {
 });
 
 describe("Invitations screen", () => {
-  it("renders InvitationsView correctly", () => {
-    const { getByText } = render(<Invitations />);
+  it("renders InvitationsView correctly", async () => {
+    const { getByText } = await render(<Invitations />);
 
     expect(getByText("MockInvitationsView")).toBeTruthy();
   });

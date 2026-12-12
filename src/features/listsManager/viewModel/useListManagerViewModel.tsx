@@ -8,7 +8,7 @@ import {
   removeListById,
 } from "@/src/services/firebase/lists";
 import { Alert } from "react-native";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "expo-router/react-navigation";
 import { printToFileAsync } from "expo-print";
 import { shareAsync } from "expo-sharing";
 import { GlobalProductsContext } from "@/src/context/productsContext";

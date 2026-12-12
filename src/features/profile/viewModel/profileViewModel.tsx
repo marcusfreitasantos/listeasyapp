@@ -1,7 +1,12 @@
 import { useState, useContext, useEffect } from "react";
 import { GlobalUserContext } from "@/src/context/userContext";
 import { Alert } from "react-native";
-import storage from "@react-native-firebase/storage";
+import {
+  getStorage,
+  getDownloadURL,
+  putFile,
+  ref,
+} from "@react-native-firebase/storage";
 import { updateUserProfile } from "@/src/services/firebase/auth";
 import { deleteUserData } from "@/src/services/api/user";
 import * as ImagePicker from "expo-image-picker";
@@ -26,12 +31,13 @@ export const useUpdateProfileViewModel = () => {
 
   const handleImageUpload = async (fileLocalPath: string) => {
     try {
-      const reference = storage().ref(
+      const storageReference = ref(
+        getStorage(),
         `user_uploads/${currentUser?.user.uid}/profile_image_${currentUser?.user.uid}.png`,
       );
 
-      await reference.putFile(fileLocalPath);
-      const photoURL = await reference.getDownloadURL();
+      await putFile(storageReference, fileLocalPath);
+      const photoURL = await getDownloadURL(storageReference);
       return photoURL;
     } catch (e) {
       await logHandledError("upload_profile_photo", e);
@@ -91,10 +97,7 @@ export const useUpdateProfileViewModel = () => {
           {
             text: t("confirm"),
             onPress: () => {
-              setCurrentUser({
-                additionalUserInfo: currentUser.additionalUserInfo,
-                user: response,
-              });
+              setCurrentUser({ ...currentUser, user: response });
             },
           },
         ]);

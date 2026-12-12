@@ -2,6 +2,10 @@ import { sendSupportEmail } from "../src/utils/sendSupportEmail";
 import { Linking, Alert } from "react-native";
 
 jest.mock("react-native", () => ({
+  Platform: jest.requireActual("react-native/Libraries/Utilities/Platform").default,
+  TurboModuleRegistry: jest.requireActual(
+    "react-native/Libraries/TurboModule/TurboModuleRegistry",
+  ),
   Linking: {
     canOpenURL: jest.fn(),
     openURL: jest.fn(),

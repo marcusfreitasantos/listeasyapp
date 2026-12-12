@@ -13,8 +13,8 @@ jest.mock("@/src/features/listsManager/view/ListsView", () => {
 });
 
 describe("Lists screen", () => {
-  it("renders ListsView correctly", () => {
-    const { getByText } = render(<Lists />);
+  it("renders ListsView correctly", async () => {
+    const { getByText } = await render(<Lists />);
 
     expect(getByText("MockListsView")).toBeTruthy();
   });

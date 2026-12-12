@@ -5,8 +5,8 @@ import { darkTheme } from "@/src/global/theme";
 import { Button } from "@/src/components/button";
 
 describe("Button", () => {
-  it("renders button text", () => {
-    const { getByText } = render(
+  it("renders button text", async () => {
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <Button btnText="Press me" onPress={jest.fn()} />
       </ThemeProvider>,
@@ -15,10 +15,10 @@ describe("Button", () => {
     expect(getByText("Press me")).toBeTruthy();
   });
 
-  it("calls onPress when pressed", () => {
+  it("calls onPress when pressed", async () => {
     const onPressMock = jest.fn();
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <Button btnText="Press me" onPress={onPressMock} />
       </ThemeProvider>,

@@ -4,11 +4,11 @@ import {
   collection,
   where,
   getDocs,
-  FirebaseFirestoreTypes,
   addDoc,
   deleteDoc,
   doc,
   updateDoc,
+  type QueryDocumentSnapshot,
 } from "@react-native-firebase/firestore";
 
 import { SubscriptionEntity } from "@/src/features/subscriptions/model/subscription";
@@ -16,15 +16,15 @@ import { PlatformOSType } from "react-native";
 
 const subsCollection = collection(getFirestore(), "Subscriptions");
 
-const definedFields = (data: Record<string, unknown>) =>
+const definedFields = <T extends object>(data: T): Partial<T> =>
   Object.fromEntries(
     Object.entries(data).filter(([, value]) => value !== undefined),
-  );
+  ) as Partial<T>;
 
 const findSubscriptionDocs = async (
   field: string,
   value?: string,
-): Promise<FirebaseFirestoreTypes.QueryDocumentSnapshot[]> => {
+): Promise<QueryDocumentSnapshot[]> => {
   const normalized = value?.trim();
   if (!normalized) return [];
 
@@ -46,7 +46,7 @@ const saveIosSubscription = async (
 ) => {
   const matches = new Map<
     string,
-    FirebaseFirestoreTypes.QueryDocumentSnapshot
+    QueryDocumentSnapshot
   >();
   const lookups = [
     ["appAccountToken", subscription.appAccountToken],
@@ -142,7 +142,7 @@ export const insertNewSubscription = async (
     };
 
     const subscriptionInserted = await addDoc(subsCollection, subscriberData);
-    return subscriptionInserted._documentPath._parts[1];
+    return subscriptionInserted.id;
   } catch (error: any) {
     throw new Error(`Error inserting new subscrition: ${error}`);
   }
@@ -167,7 +167,7 @@ export const getSubscriptionByUserId = async (userId: string) => {
     const querySnapshot = await getDocs(queryCommand);
 
     return querySnapshot.docs.map(
-      (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot<SubscriptionEntity>) =>
+      (doc) =>
         ({
           id: doc.ref.id,
           ...doc.data(),
@@ -188,7 +188,7 @@ export const getSubscriptionByPurchaseToken = async (purchaseToken: string) => {
     const querySnapshot = await getDocs(queryCommand);
 
     return querySnapshot.docs.map(
-      (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot<SubscriptionEntity>) =>
+      (doc) =>
         ({
           id: doc.ref.id,
           ...doc.data(),
@@ -208,7 +208,7 @@ export const getSubscriptionByUserEmail = async (userEmail: string) => {
     const querySnapshot = await getDocs(queryCommand);
 
     return querySnapshot.docs.map(
-      (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot<SubscriptionEntity>) =>
+      (doc) =>
         ({
           id: doc.ref.id,
           ...doc.data(),

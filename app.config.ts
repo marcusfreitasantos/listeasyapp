@@ -1,7 +1,7 @@
 import { ExpoConfig } from "@expo/config";
 const appVersion = "4.4.0";
 const bgColor = "#222222";
-const isLocal = false;
+const isLocal = process.env.APP_BUILD === "local";
 
 const config: ExpoConfig = {
   name: "List Easy",
@@ -123,14 +123,14 @@ const config: ExpoConfig = {
       },
     ],
     "@react-native-firebase/app",
+    "@react-native-firebase/analytics",
     "@react-native-firebase/crashlytics",
     "@react-native-firebase/perf",
     [
       "expo-build-properties",
       {
         ios: {
-          useFrameworks: "static",
-          forceStaticLinking: ["RNFBApp"],
+          useFrameworks: "dynamic",
         },
       },
     ],
@@ -165,6 +165,7 @@ const config: ExpoConfig = {
       },
     ],
     "expo-notifications",
+    "expo-status-bar",
     "expo-iap",
   ],
   experiments: {

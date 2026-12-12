@@ -1,6 +1,5 @@
 import {
   getAuth,
-  FirebaseAuthTypes,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   updateProfile,
@@ -9,7 +8,9 @@ import {
   updateEmail,
   signInAnonymously,
   EmailAuthProvider,
+  linkWithCredential,
 } from "@react-native-firebase/auth";
+import type { User, UserCredential } from "@react-native-firebase/auth";
 import { getApp } from "@react-native-firebase/app";
 import { useObservabilityViewModel } from "@/src/features/observability/viewModel/useObservabilityViewModel";
 
@@ -46,7 +47,7 @@ export const registerUser = async (
   email: string,
   password: string,
   displayName?: string,
-): Promise<FirebaseAuthTypes.UserCredential> => {
+): Promise<UserCredential> => {
   return withPerformanceTrace("auth_register", async () => {
     try {
       const credential = await createUserWithEmailAndPassword(
@@ -69,7 +70,7 @@ export const registerUser = async (
 export const loginUser = async (
   email: string,
   password: string,
-): Promise<FirebaseAuthTypes.UserCredential> => {
+): Promise<UserCredential> => {
   return withPerformanceTrace("auth_login", async () => {
     try {
       return await signInWithEmailAndPassword(firebaseAuth, email, password);
@@ -88,7 +89,7 @@ export const logoutUser = async (): Promise<void> => {
 };
 
 export const loginAnonymously =
-  async (): Promise<FirebaseAuthTypes.UserCredential> => {
+  async (): Promise<UserCredential> => {
     return withPerformanceTrace("auth_anonymous_login", async () => {
       try {
         return await signInAnonymously(firebaseAuth);
@@ -103,10 +104,10 @@ export const loginAnonymously =
 /* -------------------------------------------------------------------------- */
 
 export const updateUserProfile = async (
-  user: FirebaseAuthTypes.User,
+  user: User,
   displayName?: string,
   photoURL?: string | null,
-): Promise<FirebaseAuthTypes.User | null> => {
+): Promise<User | null> => {
   try {
     await updateProfile(user, {
       displayName,
@@ -120,9 +121,9 @@ export const updateUserProfile = async (
 };
 
 export const updateUserEmailAddress = async (
-  user: FirebaseAuthTypes.User,
+  user: User,
   email: string,
-): Promise<FirebaseAuthTypes.User | null> => {
+): Promise<User | null> => {
   try {
     await updateEmail(user, email);
     return firebaseAuth.currentUser;
@@ -152,13 +153,13 @@ export const convertAnonymousUser = async (
   email: string,
   password: string,
   displayName?: string,
-): Promise<FirebaseAuthTypes.User | null> => {
+): Promise<User | null> => {
   const user = firebaseAuth.currentUser;
   if (!user || !user.isAnonymous) return null;
 
   const credential = EmailAuthProvider.credential(email, password);
 
-  await user.linkWithCredential(credential);
+  await linkWithCredential(user, credential);
 
   if (displayName) {
     await updateProfile(user, { displayName });

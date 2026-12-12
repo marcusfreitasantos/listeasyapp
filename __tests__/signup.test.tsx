@@ -13,8 +13,8 @@ jest.mock("@/src/features/auth/view/SignUpView", () => {
 });
 
 describe("SignUp screen", () => {
-  it("renders SignUpView correctly", () => {
-    const { getByText } = render(<SignUp />);
+  it("renders SignUpView correctly", async () => {
+    const { getByText } = await render(<SignUp />);
 
     expect(getByText("MockSignUpView")).toBeTruthy();
   });

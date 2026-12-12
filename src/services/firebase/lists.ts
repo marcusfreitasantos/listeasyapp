@@ -10,7 +10,6 @@ import {
   updateDoc,
   deleteDoc,
   deleteField,
-  FirebaseFirestoreTypes,
   serverTimestamp,
   addDoc,
 } from "@react-native-firebase/firestore";
@@ -41,8 +40,7 @@ export const insertNewList = async (listEntity: ListEntityType) => {
 export const getListById = async (listId: string): Promise<ListEntityType> => {
   return withPerformanceTrace("firestore_fetch_list", async () => {
     try {
-      const docSnap: FirebaseFirestoreTypes.DocumentSnapshot<ListEntityType> =
-        await getDoc(doc(listsCollection, listId));
+      const docSnap = await getDoc(doc(listsCollection, listId));
 
       if (docSnap.exists()) {
         return {
@@ -72,7 +70,7 @@ export const getListsByAuthorId = async (
       const querySnapshot = await getDocs(queryCommand);
 
       return querySnapshot.docs.map(
-        (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot<ListEntityType>) =>
+        (doc) =>
           ({
             id: doc.id,
             ...doc.data(),
@@ -97,7 +95,7 @@ export const getListsByColaboratorId = async (
       const querySnapshot = await getDocs(queryCommand);
 
       return querySnapshot.docs.map(
-        (doc: FirebaseFirestoreTypes.QueryDocumentSnapshot<ListEntityType>) =>
+        (doc) =>
           ({
             id: doc.id,
             ...doc.data(),

@@ -12,8 +12,8 @@ jest.mock("@expo/vector-icons/Feather", () => {
 });
 
 describe("CheckboxInputField", () => {
-  it("renders the label when provided", () => {
-    const { getByText } = render(
+  it("renders the label when provided", async () => {
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <CheckboxInputField
           isItemChecked={false}
@@ -26,8 +26,8 @@ describe("CheckboxInputField", () => {
     expect(getByText("My label")).toBeTruthy();
   });
 
-  it("renders the check icon when checked", () => {
-    const { getByTestId } = render(
+  it("renders the check icon when checked", async () => {
+    const { getByTestId } = await render(
       <ThemeProvider theme={darkTheme}>
         <CheckboxInputField isItemChecked={true} handleCheckItem={jest.fn()} />
       </ThemeProvider>,
@@ -36,10 +36,10 @@ describe("CheckboxInputField", () => {
     expect(getByTestId("check")).toBeTruthy();
   });
 
-  it("calls handleCheckItem with toggled value when pressed", () => {
+  it("calls handleCheckItem with toggled value when pressed", async () => {
     const handleCheckItem = jest.fn();
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ThemeProvider theme={darkTheme}>
         <CheckboxInputField
           isItemChecked={false}
