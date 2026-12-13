@@ -6,7 +6,7 @@
     "start": "expo start",
     "test": "jest --coverage",
     "eas-build": "npm test && npx eas build --profile production",
-    "eas-build-local": "export APP_BUILD=local && npm test && npx eas build --local --platform ios --profile development"
+    "eas-build-local": "export APP_BUILD=local && npm test && npx eas build --local --profile development"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

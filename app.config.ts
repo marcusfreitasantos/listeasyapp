@@ -129,6 +129,9 @@ const config: ExpoConfig = {
     [
       "expo-build-properties",
       {
+        android: {
+          kotlinVersion: "2.4.0",
+        },
         ios: {
           useFrameworks: "dynamic",
         },
